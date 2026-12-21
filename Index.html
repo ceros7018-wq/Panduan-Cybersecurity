@@ -1,0 +1,1426 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cybersecurity — Panduan Super Lengkap Kali Linux &amp; Cyber Security (0% → 100%)</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#ffffff; --ink:#101828; --muted:#667085; --line:#d0d5dd;
+    --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+    --green:#1aa64a; --blue:#2563eb; --purple:#7c3aed; --orange:#d97706; --teal:#0f766e;
+    --magenta:#be185d; --yellow:#a16207; --navy:#1e3a8a;
+    --dark:#0b0e14; --dark2:#111827; --neon:#a3e635;
+    --sidebar-w: 300px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);display:flex;min-height:100vh}
+
+  /* ===== SIDEBAR 3D + RESIZE ===== */
+  aside{
+    width:var(--sidebar-w); min-width:72px; max-width:520px; flex-shrink:0;
+    background:linear-gradient(180deg,#ffffff,#f7f9ff);
+    border-right:2px solid var(--ink);
+    padding:16px 12px 80px;
+    display:flex; flex-direction:column; gap:3px;
+    position:sticky; top:0; height:100vh; overflow-y:auto; overflow-x:hidden;
+    box-shadow:inset -3px 0 0 rgba(16,24,40,.06);
+    transition:width .22s ease, padding .22s ease;
+  }
+  aside.collapsed{width:72px; padding:16px 8px 80px}
+  aside.collapsed .brand .btxt,
+  aside.collapsed .tag,
+  aside.collapsed .group,
+  aside.collapsed #navsearch,
+  aside.collapsed button .lbl,
+  aside.collapsed .resize-hint{display:none}
+  aside.collapsed button.nav{justify-content:center; padding:9px 0}
+  aside .brand{display:flex; align-items:center; gap:8px; font-weight:900; letter-spacing:.06em; font-size:14px; font-family:var(--mono); color:var(--ink); padding:8px 6px 4px; text-shadow:0 1px 0 #fff, 0 2px 0 rgba(16,24,40,.15)}
+  aside .brand .ico{width:26px; height:26px; display:inline-flex; align-items:center; justify-content:center}
+  aside .brand .ico svg{width:100%; height:100%}
+  aside .tag{font-size:10px; color:var(--muted); letter-spacing:.14em; text-transform:uppercase; margin:0 0 8px 4px; font-family:var(--mono)}
+  .side-tools{display:flex; gap:6px; margin:4px 0 8px}
+  .side-tools button{flex:1; border:1.5px solid var(--ink); border-radius:8px; background:#fff; font-family:var(--mono); font-size:11px; font-weight:700; padding:5px 0; cursor:pointer; box-shadow:2px 2px 0 var(--ink); transition:transform .08s, box-shadow .08s}
+  .side-tools button:hover{transform:translate(-1px,-1px); box-shadow:3px 3px 0 var(--ink)}
+  .side-tools button:active{transform:translate(1px,1px); box-shadow:1px 1px 0 var(--ink)}
+  aside.collapsed .side-tools button{padding:5px 0; font-size:14px}
+  #navsearch{width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid var(--ink); font:inherit; font-size:12.5px; margin-bottom:6px; background:#fff; color:var(--ink); box-shadow:inset 0 2px 0 rgba(16,24,40,.08)}
+  #navsearch:focus{outline:none; border-color:var(--blue); box-shadow:0 0 0 3px rgba(37,99,235,.2)}
+  aside .group{font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.12em; margin:12px 0 3px; padding:0 6px; font-family:var(--mono); font-weight:800; display:flex; align-items:center; gap:6px}
+  aside .group::before{content:""; width:8px; height:8px; border-radius:2px; background:var(--blue); box-shadow:1px 1px 0 var(--ink)}
+  aside button.nav{background:linear-gradient(180deg,#ffffff,#eef2fb); border:1.8px solid var(--ink); color:var(--ink); text-align:left; padding:7px 10px; border-radius:10px; font:inherit; cursor:pointer; width:100%; font-size:12.5px; font-weight:700; display:flex; align-items:center; gap:8px; box-shadow:2.5px 2.5px 0 var(--ink); transform:translate(0,0); transition:transform .09s ease, box-shadow .09s ease, background .15s; position:relative}
+  aside button.nav .ico{width:18px; height:18px; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center}
+  aside button.nav .ico svg{width:100%; height:100%; display:block}
+  aside button.nav .lbl{flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  aside button.nav:hover{transform:translate(-1.5px,-1.5px); box-shadow:4px 4px 0 var(--ink); background:linear-gradient(180deg,#ffffff,#e5ecff)}
+  aside button.nav:active{transform:translate(1.5px,1.5px); box-shadow:1px 1px 0 var(--ink)}
+  aside button.nav.active{background:linear-gradient(180deg,#101828,#1f2937); color:#fff; box-shadow:3px 3px 0 var(--blue); transform:translate(-1px,-1px)}
+  aside button.nav.active .ico svg *{stroke:#fff}
+  aside button.nav.active .ico svg path[fill]:not([fill="none"]){fill:#fff}
+  .resizer{position:absolute; top:0; right:-4px; width:8px; height:100%; cursor:ew-resize; z-index:5}
+  .resizer::after{content:""; position:absolute; top:50%; right:2px; width:3px; height:40px; transform:translateY(-50%); background:var(--line); border-radius:2px}
+  .resizer:hover::after{background:var(--blue)}
+  .resize-hint{position:absolute; bottom:10px; left:0; right:0; text-align:center; font-family:var(--mono); font-size:9.5px; color:var(--muted); letter-spacing:.08em; opacity:.7}
+
+  /* ===== MAIN ===== */
+  main{flex:1; padding:26px 34px; max-width:1240px; width:100%; min-width:0}
+  header.top{display:flex; align-items:center; justify-content:space-between; padding:10px 14px; margin-bottom:14px; border:2px solid var(--ink); border-radius:14px; background:linear-gradient(180deg,#fff,#f2f5fb); font-family:var(--mono); font-size:11px; color:var(--muted); letter-spacing:.08em; flex-wrap:wrap; gap:6px; box-shadow:3px 3px 0 var(--ink)}
+  header.top .dots{display:flex; gap:6px}
+  header.top .dots span{width:10px; height:10px; border-radius:50%; border:1.5px solid var(--ink); display:inline-block; box-shadow:1px 1px 0 var(--ink)}
+  header.top .dots span:nth-child(1){background:#ff5f57}
+  header.top .dots span:nth-child(2){background:#febc2e}
+  header.top .dots span:nth-child(3){background:#28c840}
+  header.top .status{font-weight:800; color:var(--ink)}
+  h1{margin:10px 0 4px; font-size:26px; font-weight:900; letter-spacing:-.01em}
+  h2{margin:26px 0 10px; font-size:16px; font-weight:900; text-transform:uppercase; letter-spacing:.08em; display:flex; align-items:center; gap:8px}
+  h2::before{content:""; width:10px; height:10px; background:var(--blue); border-radius:2px; box-shadow:2px 2px 0 var(--ink)}
+  h3{margin:16px 0 6px; font-size:14px; font-weight:800}
+  h4{margin:8px 0 4px; font-size:13.5px; font-weight:800}
+  p{line-height:1.65; color:var(--muted); margin:6px 0}
+  ul{line-height:1.65; color:var(--muted); margin:6px 0; padding-left:20px}
+  ol{line-height:1.65; color:var(--muted); margin:6px 0; padding-left:22px}
+  a{color:var(--blue)}
+  .sub{color:var(--muted); font-size:13px; margin-bottom:16px; font-family:var(--mono)}
+  .tab{display:none}
+  .tab.show{display:block; animation:fade .18s ease}
+  @keyframes fade{from{opacity:0; transform:translateY(3px)}to{opacity:1; transform:none}}
+
+  /* wireframe */
+  .grid{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .wf{background:var(--card); border:2px solid var(--ink); border-radius:16px; padding:14px; position:relative; box-shadow:4px 4px 0 var(--ink)}
+  .wf h3{margin:0 0 6px; display:flex; align-items:center; gap:6px}
+  .wf .xbox{width:100%; height:70px; border:2px solid var(--ink); border-radius:8px; margin:8px 0; background:linear-gradient(45deg,transparent 49%,var(--ink) 49% 51%,transparent 51%),linear-gradient(-45deg,transparent 49%,var(--ink) 49% 51%,transparent 51%)}
+  .wf .line{height:8px; background:var(--ink); border-radius:99px; margin:6px 0}
+  .wf .line.short{width:60%}
+  .wf .btn{display:inline-block; border:2px solid var(--ink); border-radius:8px; padding:5px 12px; font-family:var(--mono); font-size:11px; font-weight:800; margin-top:8px; background:#fff; box-shadow:2px 2px 0 var(--ink)}
+  .wf ul{padding-left:18px; margin:6px 0; font-size:12.5px}
+
+  /* command cards */
+  .cmd-grid{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .cmd-card{border-radius:14px; overflow:hidden; border:2px solid var(--ink); background:#fff; box-shadow:4px 4px 0 var(--ink); transition:transform .12s, box-shadow .12s}
+  .cmd-card:hover{transform:translate(-1px,-1px); box-shadow:5px 5px 0 var(--ink)}
+  .cmd-card .head{padding:8px 12px; font-weight:900; font-size:13px; color:#fff; display:flex; align-items:center; gap:8px; text-shadow:0 1px 0 rgba(0,0,0,.25)}
+  .cmd-card .head .ico{font-size:15px}
+  .cmd-card table{width:100%; border-collapse:collapse; font-size:12.5px}
+  .cmd-card td{padding:6px 10px; border-bottom:1px solid #e5e7eb; vertical-align:top}
+  .cmd-card td:first-child{font-family:var(--mono); font-weight:800; color:var(--ink); white-space:nowrap; width:42%}
+  .cmd-card td:last-child{color:var(--muted)}
+  .cmd-card tr:last-child td{border-bottom:none}
+  .c-green .head{background:var(--green)} .c-green{border-color:var(--green); box-shadow:4px 4px 0 var(--green)}
+  .c-blue .head{background:var(--blue)} .c-blue{border-color:var(--blue); box-shadow:4px 4px 0 var(--blue)}
+  .c-purple .head{background:var(--purple)} .c-purple{border-color:var(--purple); box-shadow:4px 4px 0 var(--purple)}
+  .c-orange .head{background:var(--orange)} .c-orange{border-color:var(--orange); box-shadow:4px 4px 0 var(--orange)}
+  .c-teal .head{background:var(--teal)} .c-teal{border-color:var(--teal); box-shadow:4px 4px 0 var(--teal)}
+  .c-magenta .head{background:var(--magenta)} .c-magenta{border-color:var(--magenta); box-shadow:4px 4px 0 var(--magenta)}
+  .c-yellow .head{background:var(--yellow)} .c-yellow{border-color:var(--yellow); box-shadow:4px 4px 0 var(--yellow)}
+  .c-navy .head{background:var(--navy)} .c-navy{border-color:var(--navy); box-shadow:4px 4px 0 var(--navy)}
+
+  /* terminal */
+  .terminal{background:var(--dark); border:2px solid var(--ink); border-radius:12px; overflow:hidden; margin:12px 0; font-family:var(--mono); box-shadow:4px 4px 0 var(--ink)}
+  .terminal .bar{background:var(--dark2); padding:6px 12px; font-size:11px; color:#9ca3af; border-bottom:1px solid #1f2937; display:flex; gap:8px; align-items:center; letter-spacing:.08em}
+  .terminal .bar::before{content:"▮"; color:var(--neon)}
+  .terminal .body{padding:12px 14px; font-size:13px; line-height:1.65; color:#d1d5db; overflow:auto; white-space:pre; position:relative}
+  .terminal .body .prompt{color:var(--neon); font-weight:800}
+  .terminal .body .cmd{color:#fff}
+  .terminal .body .comment{color:#6b7280}
+  .terminal .body .out{color:#9ca3af}
+  .copy{position:absolute; top:8px; right:8px; background:#1f2937; color:#9ca3af; border:1px solid #374151; border-radius:6px; padding:3px 9px; font-size:10px; cursor:pointer; font-family:var(--mono); letter-spacing:.06em}
+  .copy:hover{color:var(--neon); border-color:var(--neon)}
+  code{font-family:var(--mono); background:#eef2ff; padding:1px 5px; border-radius:4px; font-size:12.5px; color:var(--navy); border:1px solid #c7d2fe}
+
+  /* defensive cards */
+  .def-grid{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+  .def-card{background:#0b0e14; border:2px solid #1f2937; border-radius:14px; padding:14px; color:#e5e7eb; box-shadow:4px 4px 0 #000}
+  .def-card h3{margin:0 0 10px; font-size:13px; font-weight:900; display:flex; align-items:center; gap:8px; letter-spacing:.04em; text-transform:uppercase}
+  .def-card h3 .sh{font-size:16px}
+  .def-card ul{list-style:none; padding:0; margin:0}
+  .def-card li{padding:6px 0; border-bottom:1px dashed #1f2937; font-size:13px; display:flex; justify-content:space-between; gap:8px; align-items:flex-start}
+  .def-card li:last-child{border-bottom:none}
+  .def-card li .name{font-family:var(--mono); font-weight:800; color:#f8fafc}
+  .def-card li .desc{color:#94a3b8; font-size:12px; text-align:right}
+  .cat-fire{border-left:4px solid #ef4444} .cat-sand{border-left:4px solid #06b6d4}
+  .cat-log{border-left:4px solid #a855f7} .cat-vpn{border-left:4px solid #f97316}
+  .cat-audit{border-left:4px solid #eab308} .cat-ids{border-left:4px solid #22c55e}
+  .cat-data{border-left:4px solid #14b8a6} .cat-patch{border-left:4px solid #84cc16}
+  .cat-root{border-left:4px solid #ec4899} .cat-fim{border-left:4px solid #8b5cf6}
+  .cat-ssh{border-left:4px solid #3b82f6} .cat-waf{border-left:4px solid #f43f5e}
+  .cat-kern{border-left:4px solid #e11d48} .cat-av{border-left:4px solid #10b981}
+  .cat-pass{border-left:4px solid #f59e0b} .cat-cont{border-left:4px solid #06b6d4}
+
+  /* tool cards */
+  .tool{background:var(--card); border:2px solid var(--ink); border-radius:14px; padding:14px; margin:14px 0; box-shadow:4px 4px 0 var(--ink)}
+  .tool h3{margin:0 0 6px; font-size:15px; display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .tico{font-size:18px}
+  .badge{display:inline-block; font-size:10px; font-family:var(--mono); font-weight:800; letter-spacing:.05em; padding:2px 7px; border-radius:99px; border:1.5px solid var(--ink); vertical-align:middle; white-space:nowrap}
+  .b-def{background:#e7f6ee; border-color:var(--green); color:#14532d}
+  .b-ins{background:#eff6ff; border-color:var(--blue); color:#1e3a8a}
+  .b-gui{background:#fdf2f8; border-color:var(--magenta); color:#831843}
+
+  /* roadmap */
+  .grid3{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .phase{background:var(--card); border:2px solid var(--ink); border-radius:14px; padding:14px; box-shadow:4px 4px 0 var(--ink)}
+  .phase .pc{font-family:var(--mono); font-weight:900; font-size:15px; color:var(--blue); letter-spacing:.04em}
+  .phase ul{font-size:13px}
+  .phase .est{font-size:11px; font-family:var(--mono); color:var(--muted); letter-spacing:.06em}
+
+  .step{display:flex; gap:12px; margin:12px 0}
+  .step .num{flex-shrink:0; width:28px; height:28px; border-radius:8px; background:var(--ink); color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:900; font-family:var(--mono); box-shadow:2px 2px 0 var(--blue)}
+  .step .body{flex:1}
+  .alert{border-radius:12px; padding:11px 14px; margin:12px 0; font-size:14px; line-height:1.55; border:2px solid}
+  .alert.warn{background:#fffbeb; border-color:var(--yellow); color:#713f12}
+  .alert.danger{background:#fef2f2; border-color:#ef4444; color:#7f1d1d}
+  .alert.info{background:#eff6ff; border-color:var(--blue); color:#1e3a8a}
+  .twrap{overflow-x:auto}
+  table.ref{width:100%; border-collapse:collapse; margin:10px 0; font-size:13.5px; background:#fff; border:2px solid var(--line); border-radius:10px; overflow:hidden; box-shadow:2px 2px 0 var(--line)}
+  table.ref th,table.ref td{text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); color:var(--muted); vertical-align:top}
+  table.ref th{color:var(--ink); font-weight:900; font-family:var(--mono); font-size:11px; letter-spacing:.06em; text-transform:uppercase; background:#f8fafc}
+  .check{display:flex; gap:10px; align-items:flex-start; padding:7px 0; border-bottom:1px dashed var(--line)}
+  .check:last-child{border-bottom:none}
+  .check input{margin-top:3px; accent-color:var(--blue); width:16px; height:16px}
+  .check label{flex:1; color:var(--ink); font-size:14px; font-weight:700}
+  .check small{display:block; color:var(--muted); font-weight:400; margin-top:2px}
+  .progress{height:10px; background:#fff; border:2px solid var(--ink); border-radius:99px; overflow:hidden; margin:10px 0 4px; box-shadow:2px 2px 0 var(--ink)}
+  .progress > div{height:100%; width:0; background:repeating-linear-gradient(45deg,var(--blue) 0 8px,#60a5fa 8px 16px); transition:width .25s}
+
+  @media (max-width:820px){
+    body{flex-direction:column}
+    aside{width:100% !important; min-width:0; height:auto; position:sticky; top:0; flex-direction:row; flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; align-items:center; border-right:none; border-bottom:2px solid var(--ink); padding:10px 10px; z-index:20}
+    aside .resizer, aside .resize-hint, aside .brand, aside .tag, aside .side-tools, #navsearch, aside .group{display:none}
+    aside button.nav{white-space:nowrap; width:auto}
+    main{padding:18px}
+    .terminal .body{font-size:11.5px}
+  }
+</style>
+</head>
+<body>
+
+<aside id="sidebar">
+  <div class="brand">
+    <span class="ico">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5l8-3z" fill="#eef2ff" stroke="#101828" stroke-width="1.6"/>
+        <path d="M8 10l2.5 2L8 14M12 14h4" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </span>
+    <span class="btxt">Cybersecurity</span>
+  </div>
+  <div class="tag">kali linux · tools · 0% → 100%</div>
+
+  <div class="side-tools">
+    <button id="btn-collapse" title="Lipat / buka sidebar">⟨⟩</button>
+    <button id="btn-narrow" title="Kecilkan">−</button>
+    <button id="btn-wide" title="Lebarkan">+</button>
+  </div>
+
+  <input id="navsearch" type="text" placeholder="Cari bab / tools…" />
+
+  <div class="group">Mulai</div>
+  <button class="nav active" data-tab="home"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9z" fill="#dbeafe" stroke="#101828" stroke-width="1.6"/></svg></span><span class="lbl">Beranda</span></button>
+  <button class="nav" data-tab="etika"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M5 7h14M5 17h14" stroke="#101828" stroke-width="1.6"/><circle cx="12" cy="7" r="3" fill="#fde68a" stroke="#101828" stroke-width="1.6"/><path d="M5 17l3-3h8l3 3" stroke="#101828" stroke-width="1.6"/></svg></span><span class="lbl">Etika &amp; Hukum</span></button>
+  <button class="nav" data-tab="roadmap"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M4 19c4-6 8-6 12-12M9 5l3-2 1 3M15 13l3-1 1 3" stroke="#101828" stroke-width="1.6" stroke-linecap="round"/><circle cx="19" cy="19" r="2" fill="#a3e635" stroke="#101828" stroke-width="1.5"/></svg></span><span class="lbl">Roadmap 0→100%</span></button>
+
+  <div class="group">Kali Linux</div>
+  <button class="nav" data-tab="kali"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3c4 0 7 3 7 6-3 0-5 2-6 5-2-1-4-2-6-2 0-4 2-9 5-9z" fill="#111827"/><path d="M10 14l2 3 3-3M7 19c1-2 3-3 5-3s4 1 5 3" stroke="#2563eb" stroke-width="1.6" stroke-linecap="round"/><circle cx="14" cy="9" r="1" fill="#60a5fa"/></svg></span><span class="lbl">Apa itu Kali Linux</span></button>
+  <button class="nav" data-tab="install"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="2" fill="#e0e7ff" stroke="#101828" stroke-width="1.6"/><circle cx="12" cy="12" r="3.5" stroke="#101828" stroke-width="1.6"/><circle cx="12" cy="12" r="1" fill="#101828"/></svg></span><span class="lbl">Instalasi Kali Linux</span></button>
+  <button class="nav" data-tab="post"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" fill="#fef3c7" stroke="#101828" stroke-width="1.6"/><path d="M12 8v4l3 2" stroke="#101828" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="lbl">Setelah Install</span></button>
+
+  <div class="group">Perintah Dasar</div>
+  <button class="nav" data-tab="perintah"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" fill="#0b0e14" stroke="#101828" stroke-width="1.6"/><path d="M7 10l3 2-3 2M12 14h4" stroke="#a3e635" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="lbl">Perintah Linux</span></button>
+
+  <div class="group">Tools Pentest</div>
+  <button class="nav" data-tab="t-info"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6" stroke="#101828" stroke-width="1.6"/><path d="M16 16l4 4" stroke="#101828" stroke-width="1.8" stroke-linecap="round"/><circle cx="11" cy="11" r="2" fill="#60a5fa"/></svg></span><span class="lbl">Info Gathering</span></button>
+  <button class="nav" data-tab="t-vuln"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M9 3h6v4l3 3v8a3 3 0 01-3 3H9a3 3 0 01-3-3v-8l3-3V3z" fill="#fde68a" stroke="#101828" stroke-width="1.6"/><path d="M12 11v5M12 9v.5" stroke="#b45309" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="lbl">Analisis Kerentanan</span></button>
+  <button class="nav" data-tab="t-web"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" fill="#dbeafe" stroke="#101828" stroke-width="1.6"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16" stroke="#101828" stroke-width="1.3"/></svg></span><span class="lbl">Analisis Web</span></button>
+  <button class="nav" data-tab="t-pass"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><circle cx="8" cy="12" r="3.5" stroke="#101828" stroke-width="1.6"/><path d="M11 12h9M17 12v3M20 12v2" stroke="#101828" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="lbl">Serangan Sandi</span></button>
+  <button class="nav" data-tab="t-wifi"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M3 9c5-5 13-5 18 0M6 12c3.5-3.5 8.5-3.5 12 0M9 15c2-2 4-2 6 0" stroke="#101828" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="19" r="1.6" fill="#2563eb"/></svg></span><span class="lbl">Wireless</span></button>
+  <button class="nav" data-tab="t-sniff"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12c2-4 5-6 8-6s6 2 8 6c-2 4-5 6-8 6s-6-2-8-6z" fill="#e0f2fe" stroke="#101828" stroke-width="1.6"/><circle cx="12" cy="12" r="2.2" fill="#101828"/></svg></span><span class="lbl">Sniffing &amp; Spoofing</span></button>
+  <button class="nav" data-tab="t-exploit"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2c2 4 5 6 5 11a5 5 0 11-10 0c0-5 3-7 5-11z" fill="#fecaca" stroke="#101828" stroke-width="1.6"/><path d="M12 12l1 3-1 1-1-1 1-3z" fill="#dc2626"/></svg></span><span class="lbl">Eksploitasi</span></button>
+  <button class="nav" data-tab="t-forensik"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M9 3h6M10 3v6l-4 8a3 3 0 003 4h6a3 3 0 003-4l-4-8V3" fill="#e0e7ff" stroke="#101828" stroke-width="1.6"/><path d="M9 15h6" stroke="#2563eb" stroke-width="1.8"/></svg></span><span class="lbl">Forensik &amp; Reverse</span></button>
+  <button class="nav" data-tab="t-report"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="3" width="14" height="18" rx="2" fill="#fef9c3" stroke="#101828" stroke-width="1.6"/><path d="M8 8h8M8 12h8M8 16h5" stroke="#101828" stroke-width="1.5" stroke-linecap="round"/></svg></span><span class="lbl">Pelaporan</span></button>
+
+  <div class="group">Defensive</div>
+  <button class="nav" data-tab="defensive"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5l8-3z" fill="#dcfce7" stroke="#101828" stroke-width="1.6"/><path d="M9 12l2 2 4-4" stroke="#15803d" stroke-width="2" stroke-linecap="round"/></svg></span><span class="lbl">Tools Defensif</span></button>
+  <button class="nav" data-tab="def-cara"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M14 6l4 4-9 9H5v-4l9-9z" fill="#fde68a" stroke="#101828" stroke-width="1.6"/><path d="M14 6l4 4" stroke="#101828" stroke-width="1.6"/></svg></span><span class="lbl">Cara Kerja &amp; Kode</span></button>
+
+  <div class="group">Lab &amp; Project</div>
+  <button class="nav" data-tab="lab"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="12" rx="2" fill="#e0e7ff" stroke="#101828" stroke-width="1.6"/><path d="M8 20h8M12 16v4" stroke="#101828" stroke-width="1.6" stroke-linecap="round"/></svg></span><span class="lbl">Bikin Lab Sendiri</span></button>
+  <button class="nav" data-tab="project"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M3 7l9-4 9 4-9 4-9-4z" fill="#fef3c7" stroke="#101828" stroke-width="1.6"/><path d="M3 12l9 4 9-4M3 17l9 4 9-4" stroke="#101828" stroke-width="1.5"/></svg></span><span class="lbl">Project Praktik</span></button>
+  <button class="nav" data-tab="ctf"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M6 3v18M6 4h11l-2 4 2 4H6" fill="#fecaca" stroke="#101828" stroke-width="1.6"/></svg></span><span class="lbl">CTF &amp; Platform</span></button>
+
+  <div class="group">Android Lab</div>
+  <button class="nav" data-tab="termux"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="3" fill="#0b0e14" stroke="#101828" stroke-width="1.6"/><path d="M7 10l3 2-3 2M13 14h4" stroke="#22c55e" stroke-width="1.9" stroke-linecap="round"/></svg></span><span class="lbl">Termux</span></button>
+  <button class="nav" data-tab="x11"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="12" rx="2" fill="#dbeafe" stroke="#101828" stroke-width="1.6"/><path d="M7 9l3 2-3 2M13 13h4" stroke="#1d4ed8" stroke-width="1.8" stroke-linecap="round"/><path d="M8 20h8" stroke="#101828" stroke-width="1.6"/></svg></span><span class="lbl">Termux:X11 + XFCE4</span></button>
+  <button class="nav" data-tab="debian"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4c-3 0-5 2-5 4 0 1 1 2 2 2-2 1-3 3-3 5 0 3 3 5 6 5s6-2 6-5c0-2-1-4-3-5 1 0 2-1 2-2 0-2-2-4-5-4z" fill="#fce7f3" stroke="#101828" stroke-width="1.6"/><path d="M10 11c1 1 3 1 4 0" stroke="#be185d" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="lbl">Debian Proot</span></button>
+  <button class="nav" data-tab="nethunter"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><rect x="6" y="3" width="12" height="18" rx="2.5" fill="#111827" stroke="#101828" stroke-width="1.6"/><path d="M9 8l2 1.5L9 11M13 11h2" stroke="#a3e635" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1.4" fill="#a3e635"/></svg></span><span class="lbl">NetHunter Termux</span></button>
+
+  <div class="group">Keamanan Jaringan</div>
+  <button class="nav" data-tab="alur"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M4 6h6M14 6h6M4 12h16M4 18h6M14 18h6" stroke="#101828" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="6" r="1.6" fill="#2563eb"/><circle cx="14" cy="18" r="1.6" fill="#16a34a"/></svg></span><span class="lbl">Alur Kerja</span></button>
+  <button class="nav" data-tab="recon"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6" stroke="#101828" stroke-width="1.6"/><path d="M16 16l4 4M8 11h6M11 8v6" stroke="#101828" stroke-width="1.6" stroke-linecap="round"/></svg></span><span class="lbl">Recon &amp; DNS</span></button>
+  <button class="nav" data-tab="scan"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v4M12 17v4M3 12h4M17 12h4" stroke="#101828" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="12" r="6" stroke="#101828" stroke-width="1.5"/><circle cx="12" cy="12" r="2" fill="#2563eb"/></svg></span><span class="lbl">Scanning</span></button>
+  <button class="nav" data-tab="web"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" fill="#e0e7ff" stroke="#101828" stroke-width="1.6"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16" stroke="#101828" stroke-width="1.3"/></svg></span><span class="lbl">Web Testing</span></button>
+  <button class="nav" data-tab="hardening"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="10" rx="2" fill="#fef3c7" stroke="#101828" stroke-width="1.6"/><path d="M8 10V7a4 4 0 018 0v3" stroke="#101828" stroke-width="1.7"/><circle cx="12" cy="15" r="1.5" fill="#101828"/></svg></span><span class="lbl">Hardening</span></button>
+
+  <div class="group">Referensi</div>
+  <button class="nav" data-tab="batas"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M5 19L19 5M5 5l14 14" stroke="#101828" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="8" stroke="#f59e0b" stroke-width="2.2"/></svg></span><span class="lbl">Batas Termux</span></button>
+  <button class="nav" data-tab="trouble"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l9 16H3l9-16z" fill="#fef3c7" stroke="#101828" stroke-width="1.6"/><path d="M12 10v4M12 16.5v.5" stroke="#b45309" stroke-width="1.9" stroke-linecap="round"/></svg></span><span class="lbl">Troubleshooting</span></button>
+  <button class="nav" data-tab="cheat"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="2" fill="#e0f2fe" stroke="#101828" stroke-width="1.6"/><path d="M8 8h8M8 12h8M8 16h5" stroke="#101828" stroke-width="1.5" stroke-linecap="round"/></svg></span><span class="lbl">Cheat Sheet</span></button>
+  <button class="nav" data-tab="sumber"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M10 14a4 4 0 005.6 0l3-3a4 4 0 10-5.6-5.6l-1 1" stroke="#101828" stroke-width="1.7" stroke-linecap="round"/><path d="M14 10a4 4 0 00-5.6 0l-3 3a4 4 0 105.6 5.6l1-1" stroke="#101828" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="lbl">Sumber Belajar</span></button>
+  <button class="nav" data-tab="checklist"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="3" fill="#dcfce7" stroke="#101828" stroke-width="1.6"/><path d="M8 12l2.5 2.5L16 9" stroke="#15803d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lbl">Checklist</span></button>
+
+  <div class="resize-hint">← geser sisi kanan untuk atur lebar →</div>
+  <div class="resizer" id="resizer" title="Geser untuk atur lebar sidebar"></div>
+</aside>
+
+<main>
+<header class="top">
+  <span class="dots"><span></span><span></span><span></span></span>
+  <span class="status">KALI LINUX / TOOLS PENTEST / DEFENSIVE / LAB 0→100%</span>
+</header>
+
+<!-- ============ BERANDA ============ -->
+<section class="tab show" id="tab-home">
+  <h1>Panduan Kali Linux Cybersecurity</h1>
+  <p class="sub">~ $ panduan super lengkap untuk pemula: dari 0% sampai 100% pro</p>
+  <div class="alert danger"><strong>Batas tegas:</strong> semua tools, perintah, dan teknik di panduan ini <strong>hanya boleh dipakai</strong> pada sistem milikmu sendiri, lab virtual pribadi, atau target yang kamu punya <strong>izin tertulis</strong>. Menguji, menyusup, atau mengubah sistem orang lain tanpa izin adalah tindak pidana (lihat tab <b>⚖️ Etika &amp; Hukum</b>).</div>
+  <h2>Apa isi panduan ini</h2>
+  <p>Ini buku saku digital untuk belajar keamanan siber dari nol. Mulai dari <b>apa itu Kali Linux</b>, cara <b>install</b>-nya (VirtualBox, VMware, Live USB, WSL, Docker), <b>perintah terminal</b> yang wajib, <b>semua kategori tools</b> beserta penjelasan, cara install, dan cara menjalankannya, sampai <b>cara bikin lab sendiri</b>, <b>12 project praktik</b>, latihan CTF, tools defensif, hardening, dan <b>roadmap belajar 0% → 100% pro</b> lengkap dengan checklist yang tersimpan di browser.</p>
+  <div class="grid">
+    <div class="wf"><h3>Kali Linux</h3><div class="xbox"></div><div class="line"></div><div class="line short"></div><span class="btn">Kenal + Install</span><p style="margin-top:8px;font-size:12px">Pengertian, edisi, syarat hardware, instalasi VirtualBox/VMware/Live USB/WSL/Docker, dan 10 langkah pertama setelah install.</p></div>
+    <div class="wf"><h3>Tools &amp; Kode</h3><div class="xbox"></div><div class="line"></div><div class="line short"></div><span class="btn">Jalankan Tools</span><p style="margin-top:8px;font-size:12px">9 kategori tools pentest + 16 kategori tools defensif, tiap tool ada ikon, penjelasan, perintah install, dan cara menjalankan.</p></div>
+    <div class="wf"><h3>Lab &amp; Project</h3><div class="xbox"></div><div class="line"></div><div class="line short"></div><span class="btn">Praktik Nyata</span><p style="margin-top:8px;font-size:12px">Lab Metasploitable2 + DVWA + Juice Shop, 12 project dari mudah ke sulit, CTF gratis, portofolio, dan sertifikasi.</p></div>
+  </div>
+  <h2>Cara pakai panduan ini</h2>
+  <div class="step"><div class="num">1</div><div class="body"><h4>Baca dulu tab Etika &amp; Hukum</h4><p>Kenali batasan legalnya sebelum menyentuh tools apa pun. Ini fondasi paling penting.</p></div></div>
+  <div class="step"><div class="num">2</div><div class="body"><h4>Ikuti tab Roadmap 0→100%</h4><p>7 fase belajar berurutan. Jangan lompat fase — tiap fase punya milestone yang bisa kamu centang.</p></div></div>
+  <div class="step"><div class="num">3</div><div class="body"><h4>Install Kali di tab Instalasi</h4><p>Rekomendasi: VirtualBox di atas laptop/PC biasa. Aman, bisa snapshot, tidak merusak OS utama.</p></div></div>
+  <div class="step"><div class="num">4</div><div class="body"><h4>Latih perintah di tab Perintah Linux</h4><p>10 kartu perintah berwarna. Ketik manual, jangan cuma copy — otot jari terminal itu penting.</p></div></div>
+  <div class="step"><div class="num">5</div><div class="body"><h4>Bikin lab, kerjakan project, centang Checklist</h4><p>Belajar cyber security tanpa praktik = tidak akan bisa. Lab dan project sudah disiapkan gratis.</p></div></div>
+  <h2>Quick start (jika Kali sudah terpasang)</h2>
+  <div class="terminal"><div class="bar">kali</div>
+  <div class="body"><button class="copy">copy</button><span class="comment"># update sistem dulu, selalu langkah pertama</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">sudo apt update &amp;&amp; sudo apt full-upgrade -y</span>
+<span class="comment"># pastikan wordlist tersedia</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">sudo apt install -y wordlists &amp;&amp; sudo gunzip -k /usr/share/wordlists/rockyou.txt.gz</span>
+<span class="comment"># cek versi Kali dan kernel</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">cat /etc/os-release &amp;&amp; uname -a</span></div></div>
+  <div class="alert info"><strong>Tips:</strong> pakai kotak <b>cari</b> di sidebar atas untuk melompat ke bab atau tool tertentu (ketik misalnya "nmap", "burp", atau "hardening"). Progress checklistmu tersimpan otomatis di browser.</div>
+</section>
+
+<!-- ============ ETIKA ============ -->
+<section class="tab" id="tab-etika">
+  <h1>Etika &amp; Hukum</h1>
+  <p class="sub">~ $ batas antara hacker profesional dan penjahat siber</p>
+  <h2>Kenapa bab ini wajib dibaca lebih dulu</h2>
+  <p>Tools di Kali Linux itu "pedang bermata dua". Dalam tangan profesional, tools yang sama dipakai untuk <b>melindungi</b> sistem (penetration testing, audit keamanan). Dalam tangan yang salah, tools yang sama menjadi alat kejahatan siber. Perbedaannya bukan pada tools-nya, melainkan pada <b>izin</b>, <b>niat</b>, dan <b>batas kerja</b>.</p>
+  <h2>UU ITE di Indonesia</h2>
+  <div class="twrap"><table class="ref">
+    <tr><th>Dasar hukum</th><th>Perbuatan</th><th>Ancaman pidana</th></tr>
+    <tr><td>Pasal 30 ayat (1) UU ITE</td><td>Akses ilegal: masuk ke sistem elektronik milik orang lain tanpa izin</td><td>Penjara maksimal 6 tahun dan/atau denda maksimal Rp600.000.000 (Pasal 46 ayat 1)</td></tr>
+    <tr><td>Pasal 30 ayat (2) UU ITE</td><td>Intersepsi/penyadapan transmisi elektronik tanpa izin</td><td>Penjara maksimal 8 tahun dan/atau denda maksimal Rp800.000.000 (Pasal 46 ayat 2)</td></tr>
+    <tr><td>Pasal 33 UU ITE</td><td>Merusak data/medannya sehingga tidak berfungsi</td><td>Diancam pidana penjara dan denda yang lebih berat lagi</td></tr>
+  </table></div>
+  <h2>6 aturan emas ethical hacking</h2>
+  <div class="check"><input type="checkbox" id="e1"><label for="e1">1. Selalu ada izin tertulis<small>Surat perjanjian/scope document sebelum menguji sistem siapa pun.</small></label></div>
+  <div class="check"><input type="checkbox" id="e2"><label for="e2">2. Hormati ruang lingkup (scope)<small>Yang tidak ada di daftar target = tidak boleh disentuh.</small></label></div>
+  <div class="check"><input type="checkbox" id="e3"><label for="e3">3. Jangan merusak<small>Tujuan pentest menemukan celah, bukan menghancurkan.</small></label></div>
+  <div class="check"><input type="checkbox" id="e4"><label for="e4">4. Jaga kerahasiaan<small>Data yang terlihat saat pengujian tidak boleh disebar.</small></label></div>
+  <div class="check"><input type="checkbox" id="e5"><label for="e5">5. Dokumentasikan semuanya<small>Setiap perintah, waktu, dan bukti dicatat.</small></label></div>
+  <div class="check"><input type="checkbox" id="e6"><label for="e6">6. Laporkan secara bertanggung jawab<small>Temuan dilaporkan ke pemilik sistem (responsible disclosure).</small></label></div>
+  <h2>Contoh surat izin sederhana</h2>
+  <div class="terminal"><div class="bar">template surat izin</div>
+  <div class="body"><button class="copy">copy</button><span class="out">PERJANJIAN PENGUJIAN KEAMANAN (SCOPE AGREEMENT)
+
+Hari/Tanggal : ____________________
+Pemilik sistem : ____________________
+Penguji      : ____________________
+
+1. Target yang boleh diuji (scope):
+   - IP/URL: ____________________
+   - Metode: scanning passif & aktif, uji autentikasi
+2. Yang TIDAK boleh dilakukan:
+   - Merusak/menghapus data, DoS/DDoS, sosial engineering ke pihak ketiga
+3. Waktu pelaksanaan: mulai s.d. selesai
+4. Output: laporan temuan + rekomendasi perbaikan
+5. Data temuan dianggap rahasia.
+
+Tanda tangan pemilik sistem : ____________
+Tanda tangan penguji        : ____________</span></div></div>
+  <h2>Profil karier di cyber security</h2>
+  <div class="twrap"><table class="ref">
+    <tr><th>Peran</th><th>Apa yang dikerjakan</th></tr>
+    <tr><td>SOC Analyst (Blue Team)</td><td>Memantau log, mendeteksi serangan, respons insiden</td></tr>
+    <tr><td>Penetration Tester (Red Team)</td><td>Menguji keamanan sistem dengan izin, menemukan celah</td></tr>
+    <tr><td>Digital Forensik</td><td>Menyelidiki bukti digital, pemulihan data, analisis malware</td></tr>
+    <tr><td>AppSec Engineer</td><td>Mengamankan aplikasi, code review, secure SDLC</td></tr>
+    <tr><td>GRC / Auditor</td><td>Kepatuhan standar (ISO 27001, PCI-DSS), audit kebijakan</td></tr>
+    <tr><td>Bug Bounty Hunter</td><td>Mencari bug berhadiah di program resmi (HackerOne, Bugcrowd)</td></tr>
+  </table></div>
+  <div class="alert warn"><strong>Ingat:</strong> platform latihan resmi (TryHackMe, HackTheBox, picoCTF, OverTheWire, lab di tab Lab) sudah punya izin untuk kamu latih. Di luar itu — tanpa izin tertulis — kamu melanggar hukum.</div>
+</section>
+
+<!-- ============ ROADMAP ============ -->
+<section class="tab" id="tab-roadmap">
+  <h1>Roadmap Belajar 0% → 100%</h1>
+  <p class="sub">~ $ 7 fase, dari nol absolut sampai siap kerja/bounty</p>
+  <p>Estimasi total 8–14 bulan dengan ritme konsisten 1–2 jam sehari. Durasi tiap fase fleksibel — yang penting <b>milestone</b> tiap fase benar-benar tercapai.</p>
+  <div class="grid3">
+    <div class="phase"><div class="pc">FASE 1 · 0% → 15%</div><h4>Fondasi Komputer &amp; Jaringan</h4><ul><li>Cara kerja komputer, OS, file system</li><li>IP, subnet, DNS, TCP/UDP, port umum</li><li>Model TCP/IP &amp; OSI, status HTTP</li><li>CIA Triad</li></ul><p class="est">Estimasi: 4–6 minggu</p></div>
+    <div class="phase"><div class="pc">FASE 2 · 15% → 30%</div><h4>Linux &amp; Terminal Kali</h4><ul><li>Install Kali Linux</li><li>10 kartu perintah</li><li>Izin file, user, proses, paket apt</li><li>Editor nano/vim, pipe &amp; grep</li></ul><p class="est">Estimasi: 4–6 minggu</p></div>
+    <div class="phase"><div class="pc">FASE 3 · 30% → 45%</div><h4>Jaringan &amp; Tools Dasar</h4><ul><li>nmap: scan port, service, OS</li><li>Wireshark &amp; tcpdump: baca trafik</li><li>Recon &amp; DNS (whois, dig)</li><li>Bikin lab Metasploitable2 sendiri</li></ul><p class="est">Estimasi: 6–8 minggu</p></div>
+    <div class="phase"><div class="pc">FASE 4 · 45% → 60%</div><h4>Web Application Security</h4><ul><li>OWASP Top 10 di DVWA</li><li>Burp Suite: intercept, repeater</li><li>SQL injection (sqlmap), enum direktori</li><li>PortSwigger Web Security Academy</li></ul><p class="est">Estimasi: 8–10 minggu</p></div>
+    <div class="phase"><div class="pc">FASE 5 · 60% → 75%</div><h4>Offensive: Eksploitasi &amp; Kredensial</h4><ul><li>Metasploit workflow di lab</li><li>john, hashcat, hydra</li><li>Aircrack-ng di WiFi milikmu</li><li>TryHackMe path Complete Beginner</li></ul><p class="est">Estimasi: 8–10 minggu</p></div>
+    <div class="phase"><div class="pc">FASE 6 · 75% → 90%</div><h4>Defensive, Forensik &amp; Otomasi</h4><ul><li>Suricata/Snort, fail2ban, hardening</li><li>Forensik: autopsy, volatility, binwalk</li><li>Skrip bash &amp; python kecil</li><li>Audit dengan Lynis + laporan</li></ul><p class="est">Estimasi: 8–10 minggu</p></div>
+    <div class="phase"><div class="pc">FASE 7 · 90% → 100%</div><h4>Sertifikasi, Portofolio &amp; Karier</h4><ul><li>12 project praktik selesai + writeup</li><li>Portofolio GitHub rapi</li><li>Sertifikasi: Security+ / eJPT</li><li>Bug bounty / kerja junior / OSCP path</li></ul><p class="est">Estimasi: 3–6 bulan</p></div>
+  </div>
+  <h2>Aturan main supaya tidak menyerah</h2>
+  <ul><li><b>Konsistensi &gt; intensitas:</b> 30 menit/hari lebih baik daripada 8 jam sekali seminggu.</li><li><b>Ketik, jangan cuma baca:</b> semua perintah di panduan ini diketik manual di terminal.</li><li><b>Catat di satu tempat:</b> CherryTree atau file markdown per lab.</li><li><b>Pecah frustrasi:</b> kalau stuck &gt; 30 menit, cari writeup, pahami, lalu ulangi tanpa melihat.</li><li><b>Belajar di tempat legal:</b> lab sendiri, TryHackMe, HackTheBox, picoCTF, OverTheWire.</li></ul>
+</section>
+
+<!-- ============ KALI ============ -->
+<section class="tab" id="tab-kali">
+  <h1>Apa itu Kali Linux</h1>
+  <p class="sub">~ $ distribusi Linux paling populer untuk keamanan siber</p>
+  <p><b>Kali Linux</b> adalah distribusi Linux berbasis <b>Debian (rolling release)</b> yang dikembangkan oleh <b>OffSec</b>. Rilis pertama tahun <b>2013</b> sebagai penerus BackTrack, dan kini membawa lebih dari <b>600 tools</b> siap pakai untuk penetration testing, forensik digital, riset keamanan, dan reverse engineering.</p>
+  <h2>Fakta cepat</h2>
+  <div class="twrap"><table class="ref">
+    <tr><th>Hal</th><th>Penjelasan</th></tr>
+    <tr><td>Pengembang</td><td>OffSec</td></tr>
+    <tr><td>Basis</td><td>Debian, model rolling release</td></tr>
+    <tr><td>Rilis pertama</td><td>13 Maret 2013</td></tr>
+    <tr><td>Desktop default</td><td>Xfce (opsi: GNOME, KDE Plasma)</td></tr>
+    <tr><td>Login default</td><td>user <code>kali</code> / password <code>kali</code> (segera ganti!)</td></tr>
+    <tr><td>Jumlah tools</td><td>600+ tools keamanan pra-install</td></tr>
+    <tr><td>Situs resmi</td><td>kali.org</td></tr>
+  </table></div>
+  <h2>Edisi Kali Linux</h2>
+  <div class="twrap"><table class="ref">
+    <tr><th>Edisi</th><th>Untuk apa</th></tr>
+    <tr><td>Bare metal</td><td>Install langsung di harddisk</td></tr>
+    <tr><td>Pre-built VM</td><td>Image siap jalan untuk VirtualBox/VMware/QEMU — <b>rekomendasi pemula</b></td></tr>
+    <tr><td>Live USB</td><td>Boot dari flashdisk tanpa install</td></tr>
+    <tr><td>WSL</td><td>Kali di dalam Windows 10/11</td></tr>
+    <tr><td>Docker</td><td>Container Kali</td></tr>
+    <tr><td>ARM / Raspberry Pi</td><td>Perangkat kecil</td></tr>
+    <tr><td>Kali NetHunter</td><td>Platform mobile di atas Android</td></tr>
+  </table></div>
+</section>
+
+<!-- ============ INSTALASI ============ -->
+<section class="tab" id="tab-install">
+  <h1>Instalasi Kali Linux</h1>
+  <p class="sub">~ $ 5 metode: VirtualBox, VMware, Live USB, WSL, Docker</p>
+  <div class="alert warn"><strong>Aturan download:</strong> hanya dari situs resmi <code>kali.org/get-kali</code>. Cocokkan checksum SHA256.</div>
+  <h2>Metode 1 — VirtualBox (rekomendasi utama)</h2>
+  <div class="step"><div class="num">1</div><div class="body"><h4>Install VirtualBox</h4><p>Unduh dari <code>virtualbox.org</code> lalu install.</p></div></div>
+  <div class="step"><div class="num">2</div><div class="body"><h4>Unduh image Kali siap-pakai</h4><p>Buka <code>kali.org/get-kali</code> → pilih <b>Virtual Machines</b> → <b>VirtualBox (.7z)</b>.</p></div></div>
+  <div class="step"><div class="num">3</div><div class="body"><h4>Ekstrak file .7z</h4><p>Pakai 7-Zip atau <code>7z x namafile.7z</code>.</p></div></div>
+  <div class="step"><div class="num">4</div><div class="body"><h4>Buka di VirtualBox</h4><p>Machine → Add → pilih file <code>.vbox</code> → Start.</p></div></div>
+  <div class="step"><div class="num">5</div><div class="body"><h4>Login</h4><p>Username <code>kali</code>, password <code>kali</code>. Segera ganti dengan <code>passwd</code>.</p></div></div>
+  <div class="step"><div class="num">6</div><div class="body"><h4>Buat snapshot "bersih"</h4><p>VirtualBox → Machine → Take Snapshot.</p></div></div>
+  <h2>Metode 2 — WSL2 di Windows</h2>
+  <div class="terminal"><div class="bar">powershell (admin)</div>
+  <div class="body"><button class="copy">copy</button><span class="prompt">PS C:\&gt;</span> <span class="cmd">wsl --install -d kali-linux</span></div></div>
+  <div class="terminal"><div class="bar">kali-wsl</div>
+  <div class="body"><button class="copy">copy</button><span class="prompt">kali:~$</span> <span class="cmd">sudo apt update</span>
+<span class="prompt">kali:~$</span> <span class="cmd">sudo apt install -y kali-win-kex</span>
+<span class="prompt">kali:~$</span> <span class="cmd">kex --win -s</span></div></div>
+  <h2>Metode 3 — Docker</h2>
+  <div class="terminal"><div class="bar">docker</div>
+  <div class="body"><button class="copy">copy</button><span class="prompt">$</span> <span class="cmd">docker pull kalilinux/kali-rolling</span>
+<span class="prompt">$</span> <span class="cmd">docker run -it kalilinux/kali-rolling /bin/bash</span></div></div>
+</section>
+
+<!-- ============ POST INSTALL ============ -->
+<section class="tab" id="tab-post">
+  <h1>Setelah Install — 10 Langkah Pertama</h1>
+  <p class="sub">~ $ setup wajib agar Kali siap dipakai belajar</p>
+  <div class="step"><div class="num">1</div><div class="body"><h4>Update seluruh sistem</h4>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">sudo apt update &amp;&amp; sudo apt full-upgrade -y</span></div></div></div></div>
+  <div class="step"><div class="num">2</div><div class="body"><h4>Ganti password default</h4>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">passwd</span></div></div></div></div>
+  <div class="step"><div class="num">3</div><div class="body"><h4>Siapkan wordlist</h4>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">sudo apt install -y wordlists seclists</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">sudo gunzip -k /usr/share/wordlists/rockyou.txt.gz</span></div></div></div></div>
+  <div class="step"><div class="num">4</div><div class="body"><h4>Pasang metapackage sesuai kebutuhan</h4>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">sudo apt install -y kali-tools-web</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">apt search kali-tools-</span></div></div></div></div>
+  <div class="step"><div class="num">5</div><div class="body"><h4>Guest additions (VM)</h4>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">sudo apt install -y virtualbox-guest-x11</span></div></div></div></div>
+  <div class="step"><div class="num">6</div><div class="body"><h4>Rapikan folder kerja</h4>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">mkdir -p ~/projects ~/lab ~/bukti ~/laporan</span></div></div></div></div>
+</section>
+
+<!-- ============ PERINTAH LINUX ============ -->
+<section class="tab" id="tab-perintah">
+  <h1>Perintah Linux — 10 Kartu Wajib</h1>
+  <p class="sub">~ $ kartu perintah berwarna dengan fungsi ringkas</p>
+  <p>Ketik semua contoh di bawah langsung di terminal Kali. Untuk melihat penjelasan lengkap sebuah perintah, ketik <code>man nama-perintah</code>.</p>
+  <div class="cmd-grid">
+    <div class="cmd-card c-green"><div class="head"><span class="ico">▣</span>1. File &amp; Directory</div><table>
+      <tr><td>ls</td><td>List files and directories</td></tr>
+      <tr><td>ls -l</td><td>List with detailed information</td></tr>
+      <tr><td>cd &lt;dir&gt;</td><td>Change directory</td></tr>
+      <tr><td>pwd</td><td>Print working directory</td></tr>
+      <tr><td>mkdir &lt;dir&gt;</td><td>Create a new directory</td></tr>
+      <tr><td>rmdir &lt;dir&gt;</td><td>Remove an empty directory</td></tr>
+      <tr><td>rm &lt;file&gt;</td><td>Remove a file</td></tr>
+      <tr><td>rm -r &lt;dir&gt;</td><td>Remove a directory recursively</td></tr>
+      <tr><td>cp &lt;src&gt; &lt;dst&gt;</td><td>Copy file or directory</td></tr>
+      <tr><td>mv &lt;src&gt; &lt;dst&gt;</td><td>Move or rename file/directory</td></tr>
+    </table></div>
+    <div class="cmd-card c-blue"><div class="head"><span class="ico">▤</span>2. File Viewing</div><table>
+      <tr><td>cat &lt;file&gt;</td><td>Display file contents</td></tr>
+      <tr><td>less &lt;file&gt;</td><td>View file page by page</td></tr>
+      <tr><td>head &lt;file&gt;</td><td>Show first 10 lines</td></tr>
+      <tr><td>tail &lt;file&gt;</td><td>Show last 10 lines</td></tr>
+      <tr><td>tail -f &lt;file&gt;</td><td>Follow live updates</td></tr>
+      <tr><td>grep "text" &lt;file&gt;</td><td>Search text in a file</td></tr>
+      <tr><td>wc &lt;file&gt;</td><td>Count lines, words, chars</td></tr>
+      <tr><td>cut -d":" -f1 &lt;file&gt;</td><td>Cut columns from a file</td></tr>
+      <tr><td>sort &lt;file&gt;</td><td>Sort lines in a file</td></tr>
+    </table></div>
+    <div class="cmd-card c-purple"><div class="head"><span class="ico">◈</span>3. System Information</div><table>
+      <tr><td>uname -a</td><td>System information</td></tr>
+      <tr><td>hostname</td><td>Show hostname</td></tr>
+      <tr><td>uptime</td><td>System uptime</td></tr>
+      <tr><td>df -h</td><td>Disk space usage</td></tr>
+      <tr><td>du -sh &lt;dir&gt;</td><td>Directory size</td></tr>
+      <tr><td>free -h</td><td>Memory usage</td></tr>
+      <tr><td>top</td><td>Process viewer</td></tr>
+      <tr><td>htop</td><td>Interactive process viewer</td></tr>
+      <tr><td>cat /etc/os-release</td><td>OS information</td></tr>
+      <tr><td>whoami</td><td>Show current user</td></tr>
+    </table></div>
+    <div class="cmd-card c-orange"><div class="head"><span class="ico">⚙</span>4. Process Management</div><table>
+      <tr><td>ps aux</td><td>List all running processes</td></tr>
+      <tr><td>ps -ef</td><td>List processes in detail</td></tr>
+      <tr><td>kill &lt;PID&gt;</td><td>Kill process by PID</td></tr>
+      <tr><td>killall &lt;name&gt;</td><td>Kill all processes by name</td></tr>
+      <tr><td>pkill &lt;name&gt;</td><td>Kill processes by name</td></tr>
+      <tr><td>bg</td><td>Run background process</td></tr>
+      <tr><td>fg</td><td>Bring process to foreground</td></tr>
+      <tr><td>jobs</td><td>List background jobs</td></tr>
+      <tr><td>nice -n 10 &lt;cmd&gt;</td><td>Run command with priority</td></tr>
+      <tr><td>renice &lt;priority&gt; &lt;PID&gt;</td><td>Change process priority</td></tr>
+    </table></div>
+    <div class="cmd-card c-teal"><div class="head"><span class="ico">🔒</span>5. Permission Commands</div><table>
+      <tr><td>chmod &lt;mode&gt; &lt;file&gt;</td><td>Change file permissions</td></tr>
+      <tr><td>chmod +x &lt;file&gt;</td><td>Make file executable</td></tr>
+      <tr><td>chmod 755 &lt;file&gt;</td><td>Set rwxr-xr-x permissions</td></tr>
+      <tr><td>chown &lt;user&gt; &lt;file&gt;</td><td>Change file owner</td></tr>
+      <tr><td>chgrp &lt;group&gt; &lt;file&gt;</td><td>Change file group</td></tr>
+      <tr><td>chown -R &lt;user&gt;:&lt;group&gt; &lt;dir&gt;</td><td>Change owner &amp; group recursively</td></tr>
+      <tr><td>umask</td><td>Show default file permissions</td></tr>
+      <tr><td>umask 022</td><td>Set default permissions</td></tr>
+    </table></div>
+    <div class="cmd-card c-magenta"><div class="head"><span class="ico">🌐</span>6. Network Commands</div><table>
+      <tr><td>ip a</td><td>Show IP address</td></tr>
+      <tr><td>ifconfig</td><td>Configure network (legacy)</td></tr>
+      <tr><td>ping &lt;host&gt;</td><td>Test connectivity</td></tr>
+      <tr><td>traceroute &lt;host&gt;</td><td>Trace route to host</td></tr>
+      <tr><td>netstat -tulpn</td><td>List open ports &amp; services</td></tr>
+      <tr><td>ss -tulpn</td><td>List sockets &amp; connections</td></tr>
+      <tr><td>curl &lt;url&gt;</td><td>Transfer data from/to URL</td></tr>
+      <tr><td>wget &lt;url&gt;</td><td>Download files from web</td></tr>
+      <tr><td>ssh user@host</td><td>Connect to remote system</td></tr>
+      <tr><td>scp file user@host:/path</td><td>Secure copy to remote</td></tr>
+    </table></div>
+    <div class="cmd-card c-yellow"><div class="head"><span class="ico">🔍</span>7. Search &amp; Find</div><table>
+      <tr><td>find /path -name "file"</td><td>Find file by name</td></tr>
+      <tr><td>find /path -type f</td><td>Find all files</td></tr>
+      <tr><td>find /path -type d</td><td>Find all directories</td></tr>
+      <tr><td>grep -r "text" /dir</td><td>Search text recursively</td></tr>
+      <tr><td>locate &lt;file&gt;</td><td>Find file quickly</td></tr>
+      <tr><td>which &lt;command&gt;</td><td>Show command location</td></tr>
+      <tr><td>whereis &lt;command&gt;</td><td>Show binary, source, man pages</td></tr>
+    </table></div>
+    <div class="cmd-card c-navy"><div class="head"><span class="ico">📦</span>8. Archive &amp; Compress</div><table>
+      <tr><td>tar -cvf file.tar dir</td><td>Create tar archive</td></tr>
+      <tr><td>tar -xvf file.tar</td><td>Extract tar archive</td></tr>
+      <tr><td>tar -czvf file.tar.gz dir</td><td>Create tar.gz archive</td></tr>
+      <tr><td>tar -xzvf file.tar.gz</td><td>Extract tar.gz archive</td></tr>
+      <tr><td>zip file.zip dir</td><td>Create zip archive</td></tr>
+      <tr><td>unzip file.zip</td><td>Extract zip archive</td></tr>
+    </table></div>
+    <div class="cmd-card c-green"><div class="head"><span class="ico">🧱</span>9. Paket &amp; Update (apt)</div><table>
+      <tr><td>apt update</td><td>Refresh daftar paket</td></tr>
+      <tr><td>apt full-upgrade -y</td><td>Upgrade semua paket</td></tr>
+      <tr><td>apt install -y &lt;pkg&gt;</td><td>Install paket</td></tr>
+      <tr><td>apt remove -y &lt;pkg&gt;</td><td>Hapus paket</td></tr>
+      <tr><td>apt search &lt;kata&gt;</td><td>Cari paket</td></tr>
+      <tr><td>dpkg -i file.deb</td><td>Install file .deb lokal</td></tr>
+      <tr><td>apt autoremove -y</td><td>Bersihkan paket tak terpakai</td></tr>
+    </table></div>
+    <div class="cmd-card c-purple"><div class="head"><span class="ico">🔗</span>10. Pipes &amp; Manipulasi Teks</div><table>
+      <tr><td>cmd | grep "kata"</td><td>Filter output perintah</td></tr>
+      <tr><td>sort -u file.txt</td><td>Sort &amp; hapus duplikat</td></tr>
+      <tr><td>uniq -c file.txt</td><td>Hitung kemunculan unik</td></tr>
+      <tr><td>wc -l file.txt</td><td>Hitung jumlah baris</td></tr>
+      <tr><td>awk '{print $1}' file.txt</td><td>Ambil kolom 1</td></tr>
+      <tr><td>sed 's/lama/baru/g' file.txt</td><td>Ganti teks</td></tr>
+      <tr><td>diff a.txt b.txt</td><td>Bandingkan dua file</td></tr>
+      <tr><td>history | grep ssh</td><td>Cari riwayat perintah</td></tr>
+    </table></div>
+  </div>
+  <h2>Contoh pemakaian nyata</h2>
+  <div class="terminal"><div class="bar">kali</div>
+  <div class="body"><button class="copy">copy</button><span class="comment"># lihat semua file termasuk tersembunyi, detail lengkap</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">ls -la</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">cd ~/projects/lab01-nmap</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">pwd</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">tar -czvf backup-lab01.tar.gz ~/projects/lab01-nmap</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">grep "open" nmap.txt | sort -u</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">ps aux --sort=-%cpu | head -5</span></div></div>
+  <h2>Shortcut terminal</h2>
+  <div class="twrap"><table class="ref">
+    <tr><th>Shortcut</th><th>Fungsi</th></tr>
+    <tr><td>Ctrl + C</td><td>Cancel current command</td></tr>
+    <tr><td>Ctrl + Z</td><td>Suspend current process</td></tr>
+    <tr><td>Ctrl + D</td><td>Logout / Exit</td></tr>
+    <tr><td>Ctrl + L</td><td>Clear screen</td></tr>
+    <tr><td>Ctrl + R</td><td>Search perintah lama di history</td></tr>
+    <tr><td>!!</td><td>Repeat last command</td></tr>
+    <tr><td>history</td><td>Show command history</td></tr>
+    <tr><td>Tab</td><td>Auto-complete command/file</td></tr>
+  </table></div>
+</section>
+
+<!-- ============ INFO GATHERING ============ -->
+<section class="tab" id="tab-t-info">
+  <h1>Information Gathering</h1>
+  <p class="sub">~ $ tahap 1 pentest: kumpulkan info sebelum menyentuh target</p>
+  <div class="alert info"><strong>Passive vs Active:</strong> <b>passive recon</b> memakai sumber publik dan tidak menyentuh target langsung. <b>active recon</b> mengirim paket ke target.</div>
+  <div class="tool"><h3>Nmap <span class="badge b-def">default terpasang</span></h3>
+    <p><b>Apa itu:</b> network scanner paling terkenal. <b>Cara kerja:</b> mengirim paket ke target dan membaca responsnya untuk menemukan host hidup, port terbuka, service, dan versinya.</p>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">nmap -sn 192.168.56.0/24</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">sudo nmap -sT -sV -O -sC 192.168.56.10</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">nmap -sV -oN ~/lab/nmap-lab.txt 192.168.56.10</span></div></div></div>
+  <div class="tool"><h3>theHarvester <span class="badge b-def">default terpasang</span></h3>
+    <p><b>Apa itu:</b> tool OSINT untuk mengumpulkan email, subdomain, nama, dan IP publik. <b>Cara kerja:</b> murni passive.</p>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">theHarvester -d example.com -b crtsh -l 100</span></div></div></div>
+  <div class="tool"><h3>recon-ng <span class="badge b-def">default terpasang</span></h3>
+    <p><b>Apa itu:</b> framework recon berbasis terminal. <b>Cara kerja:</b> kamu memasang <i>module</i> dari marketplace lalu menjalankannya untuk mengumpulkan satu jenis data.</p>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">recon-ng</span>
+<span class="comment"># di dalam recon-ng:</span>
+<span class="prompt">[recon-ng][default] &gt;</span> <span class="cmd">marketplace search</span>
+<span class="prompt">[recon-ng][default] &gt;</span> <span class="cmd">marketplace install all</span>
+<span class="prompt">[recon-ng][default] &gt;</span> <span class="cmd">modules load recon/domains-hosts/hackertarget</span>
+<span class="prompt">[recon-ng][default][hackertarget] &gt;</span> <span class="cmd">options set SOURCE example.com</span>
+<span class="prompt">[recon-ng][default][hackertarget] &gt;</span> <span class="cmd">run</span></div></div></div>
+  <div class="tool"><h3>SpiderFoot <span class="badge b-ins">install manual</span></h3>
+    <p><b>Apa itu:</b> OSINT otomatis berbasis web. <b>Cara kerja:</b> server lokal dijalankan, lalu dipakai lewat browser.</p>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">git clone https://github.com/smicallef/spiderfoot.git ~/spiderfoot</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">cd ~/spiderfoot &amp;&amp; pip install -r requirements.txt --break-system-packages</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">python3 sf.py -l 127.0.0.1:5001</span>
+<span class="comment"># buka http://127.0.0.1:5001 di browser</span></div></div></div>
+  <div class="tool"><h3>Sherlock <span class="badge b-ins">apt install</span></h3>
+    <p><b>Apa itu:</b> mencari username yang sama di ratusan situs sosial media.</p>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">sudo apt install -y sherlock</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">sherlock namakamu</span></div></div></div>
+  <div class="tool"><h3>whois &amp; dig <span class="badge b-def">default terpasang</span></h3>
+    <p><b>whois</b> membaca data registrasi domain. <b>dig</b> meng-query DNS untuk tipe record tertentu.</p>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">whois example.com | head -40</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">dig example.com A +short</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">dig example.com MX +short</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">dig example.com TXT +short</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">dnsenum example.com</span></div></div></div>
+  <div class="tool"><h3>netdiscover &amp; arp-scan <span class="badge b-def">default terpasang</span></h3>
+    <p>Menemukan perangkat yang hidup di jaringan lokal lewat protokol ARP.</p>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">sudo netdiscover -r 192.168.56.0/24</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">sudo arp-scan --localnet</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">fping -g 192.168.56.0/24 2&gt;/dev/null | grep "is alive"</span></div></div></div>
+  <div class="tool"><h3>Maltego <span class="badge b-gui">GUI + akun gratis</span></h3>
+    <p><b>Apa itu:</b> platform OSINT visual — data digambarkan sebagai grafik.</p>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">maltego</span>
+<span class="comment"># buat graph → drag entity Domain → jalankan transform</span></div></div></div>
+</section>
+
+<!-- ============ VULN ============ -->
+<section class="tab" id="tab-t-vuln">
+  <h1>Vulnerability Analysis</h1>
+  <p class="sub">~ $ tahap 2 pentest: temukan celah, bukan langsung serang</p>
+  <div class="tool"><h3>Nikto <span class="badge b-def">default terpasang</span></h3>
+    <p><b>Apa itu:</b> web server scanner klasik. <b>Cara kerja:</b> memeriksa konfigurasi berbahaya, file default, software versi tua, header lemah.</p>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">nikto -h http://192.168.56.10</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">nikto -h http://192.168.56.10 -o ~/lab/nikto-lab.html -Format htm</span></div></div></div>
+  <div class="tool"><h3>Nmap NSE Scripts <span class="badge b-def">default terpasang</span></h3>
+    <p><b>Cara kerja:</b> pilih kategori script — <code>safe</code>, <code>vuln</code>, <code>discovery</code>, <code>auth</code>.</p>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">sudo nmap -sV --script vuln 192.168.56.10</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">sudo nmap -sV --script "safe and discovery" 192.168.56.10</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">ls /usr/share/nmap/scripts/ | head -30</span></div></div></div>
+  <div class="tool"><h3>Legion <span class="badge b-gui">GUI</span></h3>
+    <p><b>Apa itu:</b> GUI semi-otomatis yang menjalankan nmap, nikto, dan tool enumerasi lain dalam satu alur.</p>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">sudo legion</span></div></div></div>
+  <div class="tool"><h3>OpenVAS / Greenbone (GVM) <span class="badge b-ins">install besar</span></h3>
+    <p><b>Apa itu:</b> vulnerability scanner enterprise open source.</p>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">sudo apt install -y gvm</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">sudo gvm-setup</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">sudo gvm-start</span>
+<span class="comment"># buka https://127.0.0.1:9392 di browser, login admin</span></div></div></div>
+  <div class="tool"><h3>Alur "versi → CVE"</h3>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">nmap -sV -p 21 192.168.56.10</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">searchsploit vsftpd 2.3.4</span>
+<span class="comment"># catat CVE-nya di laporan (nvd.nist.gov / exploit-db.com)</span></div></div></div>
+</section>
+
+<!-- ============ WEB ============ -->
+<section class="tab" id="tab-t-web">
+  <h1>Web Application Analysis</h1>
+  <p class="sub">~ $ kategori paling dicari di dunia kerja &amp; bug bounty</p>
+  <div class="twrap"><table class="ref">
+    <tr><th>OWASP Top 10 (2021)</th><th>Ringkasan</th></tr>
+    <tr><td>A01 Broken Access Control</td><td>Mengakses halaman/data milik orang lain dengan mengubah URL/ID</td></tr>
+    <tr><td>A02 Cryptographic Failures</td><td>Data sensitif tidak dienkripsi atau enkripsi lemah</td></tr>
+    <tr><td>A03 Injection (SQL, XSS, …)</td><td>Input pengguna dibaca sebagai perintah/kode</td></tr>
+    <tr><td>A04 Insecure Design</td><td>Desain aplikasi memang tidak aman sejak awal</td></tr>
+    <tr><td>A05 Security Misconfiguration</td><td>Default password, error verbose, listing direktori aktif</td></tr>
+    <tr><td>A06 Vulnerable &amp; Outdated Components</td><td>Library/framework versi tua yang punya CVE</td></tr>
+    <tr><td>A07 Identification &amp; Authentication Failures</td><td>Login lemah, session tidak aman</td></tr>
+    <tr><td>A08 Software &amp; Data Integrity Failures</td><td>Update/komponen tidak diverifikasi</td></tr>
+    <tr><td>A09 Security Logging &amp; Monitoring Failures</td><td>Serangan tidak tercatat/deteksi</td></tr>
+    <tr><td>A10 Server-Side Request Forgery (SSRF)</td><td>Server dipaksa request ke URL internal</td></tr>
+  </table></div>
+  <div class="tool"><h3>Burp Suite <span class="badge b-gui">GUI · default terpasang</span></h3>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">burpsuite</span>
+<span class="comment"># Proxy → Options → listener 127.0.0.1:8080 Running</span>
+<span class="comment"># Browser: Manual proxy 127.0.0.1:8080</span>
+<span class="comment"># HTTPS: buka http://burp → unduh CA cert → import di Firefox</span></div></div></div>
+  <div class="tool"><h3>OWASP ZAP <span class="badge b-gui">GUI</span></h3>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">zaproxy</span></div></div></div>
+  <div class="tool"><h3>sqlmap <span class="badge b-def">default terpasang</span></h3>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">sqlmap -u "http://127.0.0.1/DVWA/vulnerabilities/sqli/?id=1&amp;Submit=Submit" --cookie="PHPSESSID=isi-session-mu; security=low" --batch</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">sqlmap -u "http://127.0.0.1/DVWA/vulnerabilities/sqli/?id=1&amp;Submit=Submit" --cookie="PHPSESSID=isi-session-mu; security=low" --dbs</span></div></div></div>
+  <div class="tool"><h3>gobuster, ffuf, dirb <span class="badge b-def">default terpasang</span></h3>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">gobuster dir -u http://127.0.0.1/DVWA -w /usr/share/wordlists/dirb/common.txt</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">ffuf -u http://127.0.0.1/DVWA/FUZZ -w /usr/share/wordlists/dirb/common.txt -mc 200,301,403</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">dirb http://127.0.0.1/DVWA /usr/share/wordlists/dirb/common.txt</span></div></div></div>
+  <div class="tool"><h3>whatweb <span class="badge b-def">default terpasang</span></h3>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">whatweb http://127.0.0.1/DVWA</span></div></div></div>
+  <div class="tool"><h3>WPScan <span class="badge b-def">default terpasang</span></h3>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">wpscan --url http://lab-wordpress.local --enumerate u,ap,at</span></div></div></div>
+</section>
+
+<!-- ============ PASSWORD ============ -->
+<section class="tab" id="tab-t-pass">
+  <h1>Password Attacks</h1>
+  <p class="sub">~ $ latih di file/lab milikmu sendiri</p>
+  <div class="alert danger"><strong>Legal &amp; etik:</strong> semua latihan cracking hanya pada <b>hash milikmu sendiri</b> atau akun lab. Tujuan bab ini: memahami kenapa password lemah berbahaya.</div>
+  <div class="tool"><h3>John the Ripper <span class="badge b-def">default terpasang</span></h3>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">sudo unshadow /etc/passwd /etc/shadow &gt; ~/lab/hash-lab.txt</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">sudo john --wordlist=/usr/share/wordlists/rockyou.txt ~/lab/hash-lab.txt</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">sudo john --show ~/lab/hash-lab.txt</span></div></div></div>
+  <div class="tool"><h3>Hashcat <span class="badge b-def">default terpasang</span></h3>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">hashcat -m 0 -a 0 ~/lab/md5-saya.txt /usr/share/wordlists/rockyou.txt</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">hashcat -m 0 ~/lab/md5-saya.txt --show</span></div></div></div>
+  <div class="tool"><h3>Hydra <span class="badge b-def">default terpasang</span></h3>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">hydra -l msfadmin -P /usr/share/wordlists/rockyou.txt 192.168.56.10 ssh -t 4</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">hydra -l admin -P /usr/share/wordlists/rockyou.txt 127.0.0.1 http-post-form "/DVWA/login.php:username=^USER^&amp;password=^PASS^:Login failed" -t 8 -f</span></div></div></div>
+  <div class="tool"><h3>crunch &amp; cewl <span class="badge b-def">default terpasang</span></h3>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">crunch 6 6 abcdef123 -o ~/lab/wordlist-custom.txt</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">cewl -d 2 -m 5 -w ~/lab/cewl-lab.txt http://127.0.0.1/DVWA</span></div></div></div>
+</section>
+
+<!-- ============ WIFI ============ -->
+<section class="tab" id="tab-t-wifi">
+  <h1>Wireless Attacks</h1>
+  <p class="sub">~ $ hanya untuk WiFi milikmu sendiri</p>
+  <div class="alert danger"><strong>Wajib dibaca:</strong> menyadap/merusak jaringan WiFi orang lain adalah tindak pidana. Praktik hanya di router/AP milikmu sendiri.</div>
+  <div class="tool"><h3>Aircrack-ng Suite <span class="badge b-def">default terpasang</span></h3>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">sudo airmon-ng check kill</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">sudo airmon-ng start wlan0</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">sudo airodump-ng wlan0mon</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">sudo airodump-ng wlan0mon --bssid AA:BB:CC:DD:EE:FF -c 6 --write ~/lab/capture-ku</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">sudo aircrack-ng -w /usr/share/wordlists/rockyou.txt -b AA:BB:CC:DD:EE:FF ~/lab/capture-ku-01.cap</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">sudo airmon-ng stop wlan0mon</span></div></div></div>
+  <div class="tool"><h3>Wifite <span class="badge b-def">default terpasang</span></h3>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">sudo wifite</span></div></div></div>
+  <div class="tool"><h3>Kismet <span class="badge b-ins">web UI</span></h3>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">sudo kismet -c wlan0mon</span></div></div></div>
+</section>
+
+<!-- ============ SNIFFING ============ -->
+<section class="tab" id="tab-t-sniff">
+  <h1>Sniffing &amp; Spoofing</h1>
+  <p class="sub">~ $ menyadap trafik — hanya di jaringan milikmu sendiri</p>
+  <div class="alert danger"><strong>Hukum:</strong> menyadap trafik jaringan orang lain tanpa izin melanggar UU ITE Pasal 30 ayat (2) — ancaman pidana hingga 8 tahun.</div>
+  <div class="tool"><h3>Wireshark <span class="badge b-gui">GUI · default terpasang</span></h3>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">sudo wireshark</span>
+<span class="out">http · ip.addr == 192.168.56.10 · tcp.port == 80 · dns · icmp · tcp.flags.syn == 1</span></div></div></div>
+  <div class="tool"><h3>tcpdump <span class="badge b-def">default terpasang</span></h3>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">sudo tcpdump -i eth0 -n -c 50</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">sudo tcpdump -i eth0 -n port 443</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">sudo tcpdump -i eth0 -w ~/lab/lab.pcap</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">tcpdump -r ~/lab/lab.pcap -n | head</span></div></div></div>
+  <div class="tool"><h3>mitmproxy <span class="badge b-def">default terpasang</span></h3>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">mitmweb --listen-port 8080</span></div></div></div>
+  <div class="tool"><h3>Ettercap <span class="badge b-gui">GUI</span></h3>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">sudo ettercap -G</span></div></div></div>
+  <div class="tool"><h3>Bettercap <span class="badge b-def">default terpasang</span></h3>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">sudo bettercap -iface eth0</span>
+<span class="prompt">&gt;&gt;</span> <span class="cmd">net.probe on</span>
+<span class="prompt">&gt;&gt;</span> <span class="cmd">net.sniff on</span></div></div></div>
+</section>
+
+<!-- ============ EXPLOIT ============ -->
+<section class="tab" id="tab-t-exploit">
+  <h1>Eksploitasi</h1>
+  <p class="sub">~ $ hanya di lab terkontrol</p>
+  <div class="alert danger"><strong>Batas:</strong> eksploitasi hanya di lab milikmu atau izin tertulis. Di luar itu = pidana.</div>
+  <div class="tool"><h3>Metasploit Framework <span class="badge b-def">default terpasang</span></h3>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">msfconsole</span>
+<span class="comment"># contoh lab Metasploitable2 (vsftpd 2.3.4)</span>
+<span class="prompt">msf6 &gt;</span> <span class="cmd">search vsftpd</span>
+<span class="prompt">msf6 &gt;</span> <span class="cmd">use exploit/unix/ftp/vsftpd_234_backdoor</span>
+<span class="prompt">msf6 &gt;</span> <span class="cmd">set RHOSTS 192.168.56.10</span>
+<span class="prompt">msf6 &gt;</span> <span class="cmd">run</span></div></div></div>
+  <div class="tool"><h3>searchsploit <span class="badge b-def">default terpasang</span></h3>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">searchsploit apache 2.4.49</span></div></div></div>
+</section>
+
+<!-- ============ FORENSIK ============ -->
+<section class="tab" id="tab-t-forensik">
+  <h1>Forensik &amp; Reverse</h1>
+  <p class="sub">~ $ bukti digital &amp; analisis biner</p>
+  <div class="tool"><h3>Autopsy / Sleuth Kit <span class="badge b-gui">GUI</span></h3>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">sudo apt install -y autopsy</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">sudo autopsy</span>
+<span class="comment"># buka http://127.0.0.1:9999 di browser</span></div></div></div>
+  <div class="tool"><h3>binwalk / foremost / strings / file <span class="badge b-def">default terpasang</span></h3>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">file suspicious.bin</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">strings suspicious.bin | grep -i password</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">binwalk firmware.bin</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">foremost -i disk.img -o out/</span></div></div></div>
+  <div class="tool"><h3>Volatility <span class="badge b-ins">apt install</span></h3>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">sudo apt install -y volatility3</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">vol -f memory.dump windows.info</span></div></div></div>
+  <div class="tool"><h3>Ghidra / radare2 <span class="badge b-gui">GUI</span></h3>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">ghidra</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">r2 ./binary</span></div></div></div>
+</section>
+
+<!-- ============ REPORT ============ -->
+<section class="tab" id="tab-t-report">
+  <h1>Pelaporan</h1>
+  <p class="sub">~ $ artefak utama pekerjaan pentest</p>
+  <p>Setiap pengujian harus diakhiri laporan yang bisa direproduksi: <b>ringkasan eksekutif</b>, <b>scope</b>, <b>temuan</b> (dengan bukti + CVE), <b>dampak</b>, <b>rekomendasi</b>, dan <b>lampiran bukti</b>.</p>
+  <h2>Template ringkas</h2>
+  <div class="terminal"><div class="bar">laporan.md</div>
+  <div class="body"><button class="copy">copy</button><span class="out"># Laporan Pengujian Keamanan
+## 1. Ringkasan Eksekutif
+## 2. Ruang Lingkup
+## 3. Metodologi
+## 4. Temuan
+   - Judul, Severity (Critical/High/Medium/Low), CVE, bukti, dampak, rekomendasi
+## 5. Lampiran (screenshot, output, hash bukti)</span></div></div>
+  <h2>Tools laporan</h2>
+  <div class="twrap"><table class="ref">
+    <tr><th>Tool</th><th>Fungsi</th></tr>
+    <tr><td>CherryTree</td><td>Catatan terstruktur</td></tr>
+    <tr><td>Dradis</td><td>Platform kolaborasi laporan</td></tr>
+    <tr><td>Faraday</td><td>Manajemen temuan</td></tr>
+    <tr><td>MagicTree</td><td>Laporan pentest</td></tr>
+  </table></div>
+</section>
+
+<!-- ============ DEFENSIVE ============ -->
+<section class="tab" id="tab-defensive">
+  <h1>Defensive Linux Security Tools</h1>
+  <p class="sub">~ $ 16 kategori tool keamanan defensif</p>
+  <div class="def-grid">
+    <div class="def-card cat-fire"><h3>Firewalls</h3><ul>
+      <li><span class="name">nftables</span><span class="desc">Firewall modern kernel</span></li>
+      <li><span class="name">firewalld</span><span class="desc">Daemon firewall dinamis</span></li>
+      <li><span class="name">ufw</span><span class="desc">Uncomplicated Firewall</span></li>
+      <li><span class="name">VyOS</span><span class="desc">Router/firewall OS</span></li>
+      <li><span class="name">OpenSnitch</span><span class="desc">App firewall interaktif</span></li>
+      <li><span class="name">Gufw</span><span class="desc">GUI untuk ufw</span></li>
+      <li><span class="name">Cockpit</span><span class="desc">Web console server</span></li>
+    </ul></div>
+    <div class="def-card cat-sand"><h3>Sandboxing</h3><ul>
+      <li><span class="name">Bubblewrap</span><span class="desc">Sandbox tanpa root</span></li>
+      <li><span class="name">Firejail</span><span class="desc">Sandbox SUID</span></li>
+      <li><span class="name">gVisor</span><span class="desc">User-space kernel</span></li>
+      <li><span class="name">Seccomp</span><span class="desc">Filter syscall</span></li>
+    </ul></div>
+    <div class="def-card cat-log"><h3>Log Monitoring</h3><ul>
+      <li><span class="name">ELK Stack</span><span class="desc">Elasticsearch+Logstash+Kibana</span></li>
+      <li><span class="name">Graylog</span><span class="desc">Manajemen log terpusat</span></li>
+      <li><span class="name">Grafana Loki</span><span class="desc">Log agregasi ringan</span></li>
+      <li><span class="name">Auditbeat</span><span class="desc">Audit event collector</span></li>
+      <li><span class="name">Netdata</span><span class="desc">Monitoring real-time</span></li>
+      <li><span class="name">Vector</span><span class="desc">Pipeline observabilitas</span></li>
+    </ul></div>
+    <div class="def-card cat-vpn"><h3>VPN</h3><ul>
+      <li><span class="name">strongSwan</span><span class="desc">IPsec VPN</span></li>
+      <li><span class="name">OpenVPN</span><span class="desc">VPN TLS klasik</span></li>
+      <li><span class="name">WireGuard</span><span class="desc">VPN modern cepat</span></li>
+      <li><span class="name">LibreSwan</span><span class="desc">IPsec fork</span></li>
+      <li><span class="name">SoftEther</span><span class="desc">Multi-protocol VPN</span></li>
+    </ul></div>
+    <div class="def-card cat-audit"><h3>Security Auditing</h3><ul>
+      <li><span class="name">OpenSCAP</span><span class="desc">Audit konfigurasi standar</span></li>
+      <li><span class="name">GVM</span><span class="desc">Manajemen kerentanan</span></li>
+      <li><span class="name">Nmap</span><span class="desc">Port scan &amp; service</span></li>
+      <li><span class="name">Nikto</span><span class="desc">Audit web server</span></li>
+    </ul></div>
+    <div class="def-card cat-ids"><h3>Intrusion Detection</h3><ul>
+      <li><span class="name">Snort</span><span class="desc">IDS/IPS signature</span></li>
+      <li><span class="name">Suricata</span><span class="desc">IDS multi-thread</span></li>
+      <li><span class="name">Zeek</span><span class="desc">Analisis trafik jaringan</span></li>
+      <li><span class="name">OSSEC</span><span class="desc">HIDS host-based</span></li>
+      <li><span class="name">AIDE</span><span class="desc">Integritas file</span></li>
+      <li><span class="name">Wazuh</span><span class="desc">HIDS + SIEM</span></li>
+      <li><span class="name">CrowdSec</span><span class="desc">Proteksi komunitas</span></li>
+    </ul></div>
+    <div class="def-card cat-data"><h3>Data at Rest Encryption</h3><ul>
+      <li><span class="name">dm-crypt</span><span class="desc">Enkripsi block device kernel</span></li>
+      <li><span class="name">fscrypt</span><span class="desc">Enkripsi filesystem</span></li>
+      <li><span class="name">VeraCrypt</span><span class="desc">Volume terenkripsi</span></li>
+      <li><span class="name">Gocryptfs</span><span class="desc">FUSE encrypted fs</span></li>
+      <li><span class="name">CryFS</span><span class="desc">Enkripsi cloud</span></li>
+    </ul></div>
+    <div class="def-card cat-patch"><h3>Patch Management</h3><ul>
+      <li><span class="name">Foreman</span><span class="desc">Manajemen lifecycle</span></li>
+      <li><span class="name">Katello</span><span class="desc">Manajemen konten</span></li>
+      <li><span class="name">Landscape</span><span class="desc">Manajemen Ubuntu</span></li>
+      <li><span class="name">NinjaOne</span><span class="desc">RMM patch</span></li>
+    </ul></div>
+    <div class="def-card cat-root"><h3>Rootkit Detection</h3><ul>
+      <li><span class="name">chkrootkit</span><span class="desc">Cek rootkit lokal</span></li>
+      <li><span class="name">rkhunter</span><span class="desc">Rootkit hunter</span></li>
+      <li><span class="name">Lynis</span><span class="desc">Audit keamanan sistem</span></li>
+      <li><span class="name">Samhain</span><span class="desc">HIDS + integritas</span></li>
+    </ul></div>
+    <div class="def-card cat-fim"><h3>File Integrity</h3><ul>
+      <li><span class="name">Tripwire</span><span class="desc">Monitor integritas file</span></li>
+      <li><span class="name">AIDE</span><span class="desc">Advanced Intrusion Detection</span></li>
+      <li><span class="name">Osquery</span><span class="desc">Query OS seperti SQL</span></li>
+    </ul></div>
+    <div class="def-card cat-ssh"><h3>Secure Shell</h3><ul>
+      <li><span class="name">SSHGuard</span><span class="desc">Proteksi brute-force SSH</span></li>
+      <li><span class="name">DenyHosts</span><span class="desc">Blokir IP penyerang</span></li>
+      <li><span class="name">Fail2ban</span><span class="desc">Ban IP dari log</span></li>
+      <li><span class="name">Teleport</span><span class="desc">Access plane SSH</span></li>
+    </ul></div>
+    <div class="def-card cat-waf"><h3>WAF</h3><ul>
+      <li><span class="name">ModSecurity</span><span class="desc">WAF open source</span></li>
+      <li><span class="name">Coraza</span><span class="desc">WAF modern Go</span></li>
+      <li><span class="name">BunkerWeb</span><span class="desc">Web server aman</span></li>
+      <li><span class="name">Cloudflare</span><span class="desc">WAF + CDN</span></li>
+    </ul></div>
+    <div class="def-card cat-kern"><h3>Kernel Access Control</h3><ul>
+      <li><span class="name">SELinux</span><span class="desc">MAC bawaan kernel</span></li>
+      <li><span class="name">AppArmor</span><span class="desc">Profile per aplikasi</span></li>
+      <li><span class="name">Smack</span><span class="desc">Simplified MAC</span></li>
+      <li><span class="name">Yama</span><span class="desc">LSM ptrace scope</span></li>
+      <li><span class="name">Landlock</span><span class="desc">LSM unprivileged</span></li>
+      <li><span class="name">BPF-LSM</span><span class="desc">LSM berbasis eBPF</span></li>
+    </ul></div>
+    <div class="def-card cat-av"><h3>Antivirus</h3><ul>
+      <li><span class="name">LMD</span><span class="desc">Linux Malware Detect</span></li>
+      <li><span class="name">ClamAV</span><span class="desc">Antivirus open source</span></li>
+      <li><span class="name">Rspamd</span><span class="desc">Filter spam/malware</span></li>
+    </ul></div>
+    <div class="def-card cat-pass"><h3>Password Security</h3><ul>
+      <li><span class="name">Bitwarden</span><span class="desc">Password manager</span></li>
+      <li><span class="name">KeePassXC</span><span class="desc">Manager offline</span></li>
+      <li><span class="name">Vaultwarden</span><span class="desc">Bitwarden self-host</span></li>
+      <li><span class="name">Hashicorp Vault</span><span class="desc">Secrets management</span></li>
+      <li><span class="name">SOPS</span><span class="desc">Enkripsi file konfigurasi</span></li>
+    </ul></div>
+    <div class="def-card cat-cont"><h3>Container Security</h3><ul>
+      <li><span class="name">Calico</span><span class="desc">Network policy K8s</span></li>
+      <li><span class="name">Clair</span><span class="desc">Scan kerentanan container</span></li>
+      <li><span class="name">Anchore Engine</span><span class="desc">Policy container</span></li>
+      <li><span class="name">Falco</span><span class="desc">Runtime security</span></li>
+      <li><span class="name">Trivy</span><span class="desc">Scanner kerentanan</span></li>
+      <li><span class="name">Cilium</span><span class="desc">eBPF networking/security</span></li>
+      <li><span class="name">Dockle</span><span class="desc">Linter Dockerfile</span></li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ============ DEF CARA ============ -->
+<section class="tab" id="tab-def-cara">
+  <h1>Cara Kerja &amp; Kode — Menjalankan Tools</h1>
+  <p class="sub">~ $ penjelasan singkat + perintah nyata untuk tiap kategori</p>
+  <div class="alert warn"><strong>Batas Termux:</strong> tools yang butuh root/kernel (ufw, nftables, Fail2ban, Auditing, eBPF) tidak jalan penuh di proot. Jalankan di VM/VPS yang kau kontrol.</div>
+  <h2>1. Firewalls</h2>
+  <div class="terminal"><div class="bar">debian</div><div class="body"><button class="copy">copy</button><span class="prompt">root@debian:~#</span> <span class="cmd">apt install -y ufw</span>
+<span class="prompt">root@debian:~#</span> <span class="cmd">ufw default deny incoming</span>
+<span class="prompt">root@debian:~#</span> <span class="cmd">ufw allow 22/tcp</span>
+<span class="prompt">root@debian:~#</span> <span class="cmd">ufw enable</span>
+<span class="prompt">root@debian:~#</span> <span class="cmd">ufw status verbose</span>
+<span class="prompt">root@debian:~#</span> <span class="cmd">nft list ruleset</span></div></div>
+  <h2>2. Sandboxing</h2>
+  <div class="terminal"><div class="bar">debian</div><div class="body"><button class="copy">copy</button><span class="prompt">root@debian:~#</span> <span class="cmd">apt install -y firejail</span>
+<span class="prompt">root@debian:~#</span> <span class="cmd">firejail --private firefox</span>
+<span class="prompt">root@debian:~#</span> <span class="cmd">firejail --net=none curl example.com</span></div></div>
+  <h2>3. Log Monitoring</h2>
+  <div class="terminal"><div class="bar">debian</div><div class="body"><button class="copy">copy</button><span class="prompt">root@debian:~#</span> <span class="cmd">journalctl -xe | tail -50</span>
+<span class="prompt">root@debian:~#</span> <span class="cmd">apt install -y netdata &amp;&amp; systemctl start netdata</span></div></div>
+  <h2>4. VPN</h2>
+  <div class="terminal"><div class="bar">debian</div><div class="body"><button class="copy">copy</button><span class="prompt">root@debian:~#</span> <span class="cmd">apt install -y wireguard</span>
+<span class="prompt">root@debian:~#</span> <span class="cmd">wg genkey | tee privatekey | wg pubkey &gt; publickey</span>
+<span class="prompt">root@debian:~#</span> <span class="cmd">wg-quick up wg0</span></div></div>
+  <h2>5. Security Auditing</h2>
+  <div class="terminal"><div class="bar">debian</div><div class="body"><button class="copy">copy</button><span class="prompt">root@debian:~#</span> <span class="cmd">apt install -y lynis</span>
+<span class="prompt">root@debian:~#</span> <span class="cmd">lynis audit system</span>
+<span class="prompt">root@debian:~#</span> <span class="cmd">apt install -y nmap nikto</span>
+<span class="prompt">root@debian:~#</span> <span class="cmd">nmap -sT -sV target-lab</span></div></div>
+  <h2>6. Intrusion Detection</h2>
+  <div class="terminal"><div class="bar">debian</div><div class="body"><button class="copy">copy</button><span class="prompt">root@debian:~#</span> <span class="cmd">apt install -y suricata</span>
+<span class="prompt">root@debian:~#</span> <span class="cmd">suricata -c /etc/suricata/suricata.yaml -i any</span></div></div>
+  <h2>7. Data at Rest Encryption</h2>
+  <div class="terminal"><div class="bar">debian</div><div class="body"><button class="copy">copy</button><span class="prompt">root@debian:~#</span> <span class="cmd">cryptsetup luksFormat /dev/sdX</span>
+<span class="prompt">root@debian:~#</span> <span class="cmd">cryptsetup luksOpen /dev/sdX vault</span>
+<span class="prompt">root@debian:~#</span> <span class="cmd">mkfs.ext4 /dev/mapper/vault &amp;&amp; mount /dev/mapper/vault /mnt/vault</span></div></div>
+  <h2>8. Patch Management</h2>
+  <div class="terminal"><div class="bar">debian</div><div class="body"><button class="copy">copy</button><span class="prompt">root@debian:~#</span> <span class="cmd">apt update &amp;&amp; apt upgrade -y</span>
+<span class="prompt">root@debian:~#</span> <span class="cmd">apt install -y unattended-upgrades</span></div></div>
+  <h2>9. Rootkit Detection</h2>
+  <div class="terminal"><div class="bar">debian</div><div class="body"><button class="copy">copy</button><span class="prompt">root@debian:~#</span> <span class="cmd">apt install -y rkhunter chkrootkit</span>
+<span class="prompt">root@debian:~#</span> <span class="cmd">rkhunter --update &amp;&amp; rkhunter --check --sk</span>
+<span class="prompt">root@debian:~#</span> <span class="cmd">chkrootkit</span></div></div>
+  <h2>10. File Integrity</h2>
+  <div class="terminal"><div class="bar">debian</div><div class="body"><button class="copy">copy</button><span class="prompt">root@debian:~#</span> <span class="cmd">apt install -y aide</span>
+<span class="prompt">root@debian:~#</span> <span class="cmd">aideinit &amp;&amp; aide --check</span>
+<span class="prompt">root@debian:~#</span> <span class="cmd">apt install -y osquery &amp;&amp; osqueryi "select * from processes limit 5;"</span></div></div>
+  <h2>11. Secure Shell</h2>
+  <div class="terminal"><div class="bar">debian</div><div class="body"><button class="copy">copy</button><span class="prompt">root@debian:~#</span> <span class="cmd">apt install -y fail2ban</span>
+<span class="prompt">root@debian:~#</span> <span class="cmd">systemctl enable --now fail2ban</span>
+<span class="prompt">root@debian:~#</span> <span class="cmd">fail2ban-client status sshd</span></div></div>
+  <h2>12. WAF</h2>
+  <div class="terminal"><div class="bar">debian</div><div class="body"><button class="copy">copy</button><span class="prompt">root@debian:~#</span> <span class="cmd">apt install -y libapache2-mod-security2</span>
+<span class="prompt">root@debian:~#</span> <span class="cmd">a2enmod security2 &amp;&amp; systemctl restart apache2</span></div></div>
+  <h2>13. Kernel Access Control</h2>
+  <div class="terminal"><div class="bar">debian</div><div class="body"><button class="copy">copy</button><span class="prompt">root@debian:~#</span> <span class="cmd">apt install -y apparmor apparmor-utils</span>
+<span class="prompt">root@debian:~#</span> <span class="cmd">aa-status</span></div></div>
+  <h2>14. Antivirus</h2>
+  <div class="terminal"><div class="bar">debian</div><div class="body"><button class="copy">copy</button><span class="prompt">root@debian:~#</span> <span class="cmd">apt install -y clamav clamav-daemon</span>
+<span class="prompt">root@debian:~#</span> <span class="cmd">freshclam</span>
+<span class="prompt">root@debian:~#</span> <span class="cmd">clamscan -r ~/Downloads</span></div></div>
+  <h2>15. Password Security</h2>
+  <div class="terminal"><div class="bar">debian</div><div class="body"><button class="copy">copy</button><span class="prompt">root@debian:~#</span> <span class="cmd">apt install -y keepassxc</span>
+<span class="prompt">root@debian:~#</span> <span class="cmd">sops -e secrets.yaml &gt; secrets.enc.yaml</span>
+<span class="prompt">root@debian:~#</span> <span class="cmd">sops -d secrets.enc.yaml</span></div></div>
+  <h2>16. Container Security</h2>
+  <div class="terminal"><div class="bar">debian</div><div class="body"><button class="copy">copy</button><span class="prompt">root@debian:~#</span> <span class="cmd">apt install -y trivy</span>
+<span class="prompt">root@debian:~#</span> <span class="cmd">trivy image nginx:latest</span>
+<span class="prompt">root@debian:~#</span> <span class="cmd">trivy fs --security-checks vuln .</span></div></div>
+</section>
+
+<!-- ============ LAB ============ -->
+<section class="tab" id="tab-lab">
+  <h1>Bikin Lab Sendiri</h1>
+  <p class="sub">~ $ lab virtual gratis di laptopmu</p>
+  <div class="step"><div class="num">1</div><div class="body"><h4>Install VirtualBox</h4><p>Di host: install VirtualBox. Snapshot VM sebelum oprek.</p></div></div>
+  <div class="step"><div class="num">2</div><div class="body"><h4>VM #1: Kali Linux</h4><p>Image pre-built dari kali.org, atau install dari ISO.</p></div></div>
+  <div class="step"><div class="num">3</div><div class="body"><h4>VM #2: Metasploitable2</h4><p>Target rentan resmi untuk latihan. Unduh dari sourceforge (Metasploitable2) atau build sendiri.</p></div></div>
+  <div class="step"><div class="num">4</div><div class="body"><h4>VM #3: DVWA</h4><p>Damn Vulnerable Web Application — latihan web. Bisa jalan di container atau VM Apache/PHP/MySQL.</p>
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">git clone https://github.com/digininja/DVWA.git ~/DVWA</span></div></div></div></div>
+  <div class="step"><div class="num">5</div><div class="body"><h4>VM #4: OWASP Juice Shop</h4><p>Latihan web modern (Node.js).
+    <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">docker run -d -p 3000:3000 bkimminich/juice-shop</span></div></div></div></div>
+  <div class="step"><div class="num">6</div><div class="body"><h4>Jaringan Host-Only</h4><p>Atur semua VM di satu host-only adapter supaya hanya saling terhubung di laptop, tidak bocor ke internet.</p></div></div>
+</section>
+
+<!-- ============ PROJECT ============ -->
+<section class="tab" id="tab-project">
+  <h1>12 Project Praktik</h1>
+  <p class="sub">~ $ dari mudah ke sulit, bukti portofolio</p>
+  <div class="twrap"><table class="ref">
+    <tr><th>#</th><th>Project</th><th>Fokus</th></tr>
+    <tr><td>1</td><td>Nmap scan VM lab + laporan</td><td>Info gathering + scanning</td></tr>
+    <tr><td>2</td><td>WHOIS + DNS recon domain sendiri</td><td>Recon pasif</td></tr>
+    <tr><td>3</td><td>Nikto scan DVWA + rekomendasi</td><td>Vulnerability analysis</td></tr>
+    <tr><td>4</td><td>SQL injection di DVWA + perbaiki kode</td><td>Web security</td></tr>
+    <tr><td>5</td><td>XSS di DVWA + mitigasi</td><td>Web security</td></tr>
+    <tr><td>6</td><td>Burp Suite: intercept + repeater</td><td>Web analysis</td></tr>
+    <tr><td>7</td><td>Crack hash sendiri dengan John + rekomendasi password kuat</td><td>Password</td></tr>
+    <tr><td>8</td><td>Aircrack-ng di AP rumah sendiri</td><td>Wireless</td></tr>
+    <tr><td>9</td><td>Capture trafik Wireshark + analisis DNS</td><td>Sniffing</td></tr>
+    <tr><td>10</td><td>Metasploit vsftpd lab + laporan</td><td>Eksploitasi</td></tr>
+    <tr><td>11</td><td>Hardening VM Debian: ufw, fail2ban, SSH key</td><td>Defensive</td></tr>
+    <tr><td>12</td><td>Laporan pentest lengkap satu VM lab</td><td>Reporting</td></tr>
+  </table></div>
+  <h2>Folder kerja</h2>
+  <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">mkdir -p ~/projects/{lab01-nmap,lab02-recon,lab03-nikto,lab04-sqli,lab05-xss,lab06-burp,lab07-hash,lab08-wifi,lab09-sniff,lab10-msf,lab11-hardening,lab12-report}</span></div></div>
+</section>
+
+<!-- ============ CTF ============ -->
+<section class="tab" id="tab-ctf">
+  <h1>CTF &amp; Platform</h1>
+  <p class="sub">~ $ latihan legal di lingkungan berizin</p>
+  <div class="twrap"><table class="ref">
+    <tr><th>Platform</th><th>Isi</th><th>Biaya</th></tr>
+    <tr><td>TryHackMe</td><td>Path belajar terstruktur (Complete Beginner)</td><td>Gratis + berbayar</td></tr>
+    <tr><td>HackTheBox</td><td>Mesin lab, Academy</td><td>Gratis + berbayar</td></tr>
+    <tr><td>PortSwigger Web Security Academy</td><td>Web security, gratis total</td><td>Gratis</td></tr>
+    <tr><td>OverTheWire</td><td>Bandit (dasar Linux), NATAS (web)</td><td>Gratis</td></tr>
+    <tr><td>picoCTF</td><td>CTF pemula</td><td>Gratis</td></tr>
+    <tr><td>PentesterLab</td><td>Web pentest</td><td>Berbayar</td></tr>
+    <tr><td>VulnHub</td><td>VM rentan untuk diunduh</td><td>Gratis</td></tr>
+  </table></div>
+</section>
+
+<!-- ============ TERMUX ============ -->
+<section class="tab" id="tab-termux">
+  <h1>Termux</h1>
+  <p class="sub">~ $ terminal Linux di Android</p>
+  <div class="terminal"><div class="bar">termux</div><div class="body"><button class="copy">copy</button><span class="prompt">~ $</span> <span class="cmd">pkg update &amp;&amp; pkg upgrade -y</span>
+<span class="prompt">~ $</span> <span class="cmd">pkg install -y git curl wget nano vim openssh python python-pip nodejs npm clang make cmake binutils ruby php go rust perl jq tree htop neofetch tar zip unzip openssl libxml2 libxslt libjpeg-turbo libpng libffi gnupg sqlite termux-api</span></div></div>
+  <div class="terminal"><div class="bar">termux</div><div class="body"><button class="copy">copy</button><span class="prompt">~ $</span> <span class="cmd">termux-setup-storage</span>
+<span class="prompt">~ $</span> <span class="cmd">python --version &amp;&amp; node --version &amp;&amp; go version &amp;&amp; rustc --version</span></div></div>
+</section>
+
+<!-- ============ X11 ============ -->
+<section class="tab" id="tab-x11">
+  <h1>Termux:X11 + XFCE4</h1>
+  <p class="sub">~ $ desktop grafis di Android</p>
+  <div class="terminal"><div class="bar">termux</div><div class="body"><button class="copy">copy</button><span class="prompt">~ $</span> <span class="cmd">pkg install -y x11-repo termux-x11-nightly</span>
+<span class="prompt">~ $</span> <span class="cmd">pkg install -y xfce4 xfce4-goodies firefox</span></div></div>
+  <div class="terminal"><div class="bar">termux</div><div class="body"><button class="copy">copy</button><span class="prompt">~ $</span> <span class="cmd">termux-x11 :0 -ac &amp;</span>
+<span class="prompt">~ $</span> <span class="cmd">export DISPLAY=:0</span>
+<span class="prompt">~ $</span> <span class="cmd">xfce4-session &amp;</span></div></div>
+  <div class="terminal"><div class="bar">termux</div><div class="body"><button class="copy">copy</button><span class="prompt">~ $</span> <span class="cmd">pkill -f xfce4-session</span>
+<span class="prompt">~ $</span> <span class="cmd">pkill -f termux-x11</span></div></div>
+</section>
+
+<!-- ============ DEBIAN ============ -->
+<section class="tab" id="tab-debian">
+  <h1>Debian Proot</h1>
+  <p class="sub">~ $ distro penuh di dalam Termux</p>
+  <div class="terminal"><div class="bar">termux</div><div class="body"><button class="copy">copy</button><span class="prompt">~ $</span> <span class="cmd">pkg install -y proot-distro</span>
+<span class="prompt">~ $</span> <span class="cmd">proot-distro install debian</span>
+<span class="prompt">~ $</span> <span class="cmd">proot-distro login debian</span></div></div>
+  <div class="terminal"><div class="bar">debian</div><div class="body"><button class="copy">copy</button><span class="prompt">root@debian:~#</span> <span class="cmd">apt update &amp;&amp; apt upgrade -y</span>
+<span class="prompt">root@debian:~#</span> <span class="cmd">apt install -y sudo curl wget git nano vim python3 python3-pip build-essential net-tools iputils-ping dnsutils whois</span></div></div>
+</section>
+
+<!-- ============ NETHUNTER ============ -->
+<section class="tab" id="tab-nethunter">
+  <h1>NetHunter Termux</h1>
+  <p class="sub">~ $ jalur NetHunter</p>
+  <div class="alert warn"><strong>Penting:</strong> unduh installer hanya dari dokumentasi resmi Kali NetHunter (<code>kali.org/docs/nethunter/</code>).</div>
+  <div class="terminal"><div class="bar">termux</div><div class="body"><button class="copy">copy</button><span class="prompt">~ $</span> <span class="cmd">termux-setup-storage</span>
+<span class="prompt">~ $</span> <span class="cmd">pkg install -y wget</span>
+<span class="prompt">~ $</span> <span class="cmd">wget -O install-nethunter-termux &lt;URL-INSTALLER-RESMI&gt;</span>
+<span class="prompt">~ $</span> <span class="cmd">chmod +x install-nethunter-termux</span>
+<span class="prompt">~ $</span> <span class="cmd">./install-nethunter-termux</span>
+<span class="prompt">~ $</span> <span class="cmd">nethunter</span></div></div>
+</section>
+
+<!-- ============ ALUR ============ -->
+<section class="tab" id="tab-alur">
+  <h1>Alur Kerja</h1>
+  <p class="sub">~ $ urutan pro</p>
+  <div class="step"><div class="num">1</div><div class="body"><h4>Ruang lingkup</h4><p>Tulis daftar sistem, waktu, batasan.</p></div></div>
+  <div class="step"><div class="num">2</div><div class="body"><h4>Recon</h4><p>WHOIS, DNS, header, metadata.</p></div></div>
+  <div class="step"><div class="num">3</div><div class="body"><h4>Scan</h4><p>Port, service, versi.</p></div></div>
+  <div class="step"><div class="num">4</div><div class="body"><h4>Analisis</h4><p>Petakan ke CVE, nilai dampak.</p></div></div>
+  <div class="step"><div class="num">5</div><div class="body"><h4>Laporan</h4><p>Temuan, bukti, rekomendasi.</p></div></div>
+  <div class="step"><div class="num">6</div><div class="body"><h4>Verifikasi</h4><p>Ulangi setelah perbaikan.</p></div></div>
+</section>
+
+<!-- ============ RECON ============ -->
+<section class="tab" id="tab-recon">
+  <h1>Recon &amp; DNS</h1>
+  <p class="sub">~ $ informasi publik</p>
+  <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">whois example.com</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">dig example.com A</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">dig example.com MX</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">dig example.com TXT</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">dig example.com NS</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">curl -sI https://example.com</span></div></div>
+</section>
+
+<!-- ============ SCAN ============ -->
+<section class="tab" id="tab-scan">
+  <h1>Scanning</h1>
+  <p class="sub">~ $ memetakan layanan</p>
+  <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">nmap -sT -sV target-lab</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">nmap -sT -sV -p 1-1000 target-lab</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">nc -zv target-lab 22</span></div></div>
+</section>
+
+<!-- ============ WEB ============ -->
+<section class="tab" id="tab-web">
+  <h1>Web Testing</h1>
+  <p class="sub">~ $ di lab sendiri</p>
+  <div class="terminal"><div class="bar">kali</div><div class="body"><button class="copy">copy</button><span class="prompt">kali@kali:~$</span> <span class="cmd">whatweb https://target-lab</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">nikto -h https://target-lab</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">gobuster dir -u https://target-lab -w /usr/share/wordlists/dirb/common.txt</span>
+<span class="prompt">kali@kali:~$</span> <span class="cmd">sqlmap -u "https://target-lab/?id=1" --batch</span></div></div>
+</section>
+
+<!-- ============ HARDENING ============ -->
+<section class="tab" id="tab-hardening">
+  <h1>Hardening</h1>
+  <p class="sub">~ $ mengamankan sistem</p>
+  <div class="twrap"><table class="ref">
+    <tr><th>Area</th><th>Langkah</th></tr>
+    <tr><td>SSH</td><td>Matikan root login, pakai key, ubah port</td></tr>
+    <tr><td>Firewall</td><td>Deny incoming, allow hanya port perlu</td></tr>
+    <tr><td>Update</td><td>unattended-upgrades aktif</td></tr>
+    <tr><td>Web server</td><td>Matikan listing direktori, header keamanan, TLS modern</td></tr>
+    <tr><td>Database</td><td>Jangan expose port, user terbatas</td></tr>
+    <tr><td>Akun</td><td>2FA, password manager, audit akses</td></tr>
+    <tr><td>Backup</td><td>3-2-1, uji restore</td></tr>
+  </table></div>
+</section>
+
+<!-- ============ BATAS ============ -->
+<section class="tab" id="tab-batas">
+  <h1>Batas Termux Tanpa Root</h1>
+  <p class="sub">~ $ yang jalan dan tidak</p>
+  <div class="grid">
+    <div class="wf"><h3>Jalan</h3><ul><li>nmap -sT, curl, dig, whois</li><li>nikto, sqlmap, gobuster, ffuf</li><li>openssl, john, hashcat -D 1</li><li>file, strings, binwalk, exiftool</li><li>Termux:X11 + XFCE4</li><li>Debian proot</li></ul></div>
+    <div class="wf"><h3>Tidak penuh</h3><ul><li>nmap -sS (raw socket)</li><li>tcpdump di interface fisik</li><li>iptables / nftables</li><li>Monitor mode WiFi</li><li>MAC spoofing</li><li>GPU hashcat</li></ul></div>
+  </div>
+  <div class="alert info">Untuk tools yang butuh root: perangkat ber-root (Kali NetHunter), VM, atau VPS yang kau kontrol.</div>
+</section>
+
+<!-- ============ TROUBLE ============ -->
+<section class="tab" id="tab-trouble">
+  <h1>Troubleshooting</h1>
+  <p class="sub">~ $ masalah umum</p>
+  <div class="twrap"><table class="ref">
+    <tr><th>Gejala</th><th>Penyebab</th><th>Solusi</th></tr>
+    <tr><td>pkg update gagal</td><td>Termux Play Store</td><td>Pasang dari F-Droid</td></tr>
+    <tr><td>X11 layar hitam</td><td>DISPLAY tidak diset</td><td><code>export DISPLAY=:0</code></td></tr>
+    <tr><td>App X11 kosong</td><td>Server belum jalan</td><td><code>termux-x11 :0 -ac &amp;</code></td></tr>
+    <tr><td>apt update gagal DNS</td><td>Resolv.conf proot</td><td><code>termux-change-repo</code></td></tr>
+    <tr><td>nmap -sS ditolak</td><td>Butuh root</td><td>Pakai <code>-sT</code></td></tr>
+    <tr><td>tcpdump ditolak</td><td>Butuh kernel</td><td>VM / root</td></tr>
+    <tr><td>ufw/nftables gagal</td><td>Butuh root/kernel</td><td>VM / VPS</td></tr>
+  </table></div>
+</section>
+
+<!-- ============ CHEAT ============ -->
+<section class="tab" id="tab-cheat">
+  <h1>Cheat Sheet</h1>
+  <p class="sub">~ $ perintah yang paling sering dipakai</p>
+  <div class="terminal"><div class="bar">cheat</div><div class="body"><button class="copy">copy</button><span class="comment"># recon</span>
+<span class="out">whois domain.com
+dig domain.com ANY
+theHarvester -d domain.com -b crtsh</span>
+
+<span class="comment"># scan</span>
+<span class="out">nmap -sT -sV -p- 192.168.56.10
+nmap --script vuln 192.168.56.10
+nc -zv 192.168.56.10 22</span>
+
+<span class="comment"># web</span>
+<span class="out">whatweb http://target
+nikto -h http://target
+gobuster dir -u http://target -w /usr/share/wordlists/dirb/common.txt
+sqlmap -u "http://target/?id=1" --batch</span>
+
+<span class="comment"># password</span>
+<span class="out">john --wordlist=rockyou.txt hash.txt
+hashcat -m 0 -a 0 hash.txt rockyou.txt
+hydra -l user -P rockyou.txt 192.168.56.10 ssh</span>
+
+<span class="comment"># network</span>
+<span class="out">tcpdump -i eth0 -n port 80
+tshark -i eth0 -f "port 80"
+arpspoof -i eth0 -t 192.168.56.10 192.168.56.1</span>
+
+<span class="comment"># lab</span>
+<span class="out">msfconsole
+searchsploit apache 2.4
+binwalk firmware.bin</span></div></div>
+</section>
+
+<!-- ============ SUMBER ============ -->
+<section class="tab" id="tab-sumber">
+  <h1>Sumber Belajar</h1>
+  <p class="sub">~ $ tempat belajar legal &amp; berkualitas</p>
+  <div class="twrap"><table class="ref">
+    <tr><th>Kategori</th><th>Sumber</th></tr>
+    <tr><td>Dokumentasi resmi</td><td>kali.org/docs · kali.org/tools</td></tr>
+    <tr><td>Kursus gratis</td><td>PortSwigger Web Security Academy · OverTheWire · TryHackMe (free room) · picoCTF</td></tr>
+    <tr><td>Buku</td><td>Penetration Testing (Georgia Weidman) · The Web Application Hacker's Handbook · Hacking: The Art of Exploitation</td></tr>
+    <tr><td>CVE &amp; exploit DB</td><td>nvd.nist.gov · exploit-db.com · cve.mitre.org</td></tr>
+    <tr><td>Berita keamanan</td><td>KrebsOnSecurity · The Hacker News · BleepingComputer</td></tr>
+    <tr><td>Komunitas</td><td>r/netsec · r/AskNetsec · Discord TryHackMe</td></tr>
+  </table></div>
+</section>
+
+<!-- ============ CHECKLIST ============ -->
+<section class="tab" id="tab-checklist">
+  <h1>Checklist</h1>
+  <p class="sub">~ $ centang, progress tersimpan di browser</p>
+  <div class="progress"><div id="bar"></div></div>
+  <p id="pct" style="font-size:13px;color:var(--muted)">0% selesai</p>
+
+  <h2>Dasar</h2>
+  <div class="check"><input type="checkbox" id="c1"><label for="c1">Paham batas hukum<small>Hanya sistem sendiri / berizin.</small></label></div>
+  <div class="check"><input type="checkbox" id="c2"><label for="c2">Paham CIA triad &amp; status HTTP</label></div>
+  <div class="check"><input type="checkbox" id="c3"><label for="c3">Paham 10 kartu perintah Linux</label></div>
+  <div class="check"><input type="checkbox" id="c4"><label for="c4">Paham 16 kategori defensive tools</label></div>
+
+  <h2>Kali Linux</h2>
+  <div class="check"><input type="checkbox" id="c5"><label for="c5">Kali terpasang (VirtualBox/VMware/WSL/Docker)</label></div>
+  <div class="check"><input type="checkbox" id="c6"><label for="c6">apt update &amp;&amp; apt full-upgrade selesai</label></div>
+  <div class="check"><input type="checkbox" id="c7"><label for="c7">Password default diganti</label></div>
+  <div class="check"><input type="checkbox" id="c8"><label for="c8">Snapshot VM dibuat</label></div>
+  <div class="check"><input type="checkbox" id="c9"><label for="c9">Wordlist rockyou.txt tersedia</label></div>
+  <div class="check"><input type="checkbox" id="c10"><label for="c10">Metapackage kali-tools-web terpasang</label></div>
+
+  <h2>Lab</h2>
+  <div class="check"><input type="checkbox" id="c11"><label for="c11">Lab Metasploitable2 siap</label></div>
+  <div class="check"><input type="checkbox" id="c12"><label for="c12">DVWA siap</label></div>
+  <div class="check"><input type="checkbox" id="c13"><label for="c13">Juice Shop siap</label></div>
+  <div class="check"><input type="checkbox" id="c14"><label for="c14">Jaringan host-only dikonfigurasi</label></div>
+
+  <h2>Tools Pentest</h2>
+  <div class="check"><input type="checkbox" id="c15"><label for="c15">Nmap scan ke lab berhasil</label></div>
+  <div class="check"><input type="checkbox" id="c16"><label for="c16">theHarvester jalan</label></div>
+  <div class="check"><input type="checkbox" id="c17"><label for="c17">Nikto jalan di DVWA</label></div>
+  <div class="check"><input type="checkbox" id="c18"><label for="c18">Burp Suite intercept berhasil</label></div>
+  <div class="check"><input type="checkbox" id="c19"><label for="c19">sqlmap di DVWA berhasil</label></div>
+  <div class="check"><input type="checkbox" id="c20"><label for="c20">gobuster/ffuf jalan</label></div>
+  <div class="check"><input type="checkbox" id="c21"><label for="c21">John crack hash sendiri</label></div>
+  <div class="check"><input type="checkbox" id="c22"><label for="c22">Metasploit eksploit vsftpd lab</label></div>
+  <div class="check"><input type="checkbox" id="c23"><label for="c23">Wireshark capture &amp; filter</label></div>
+  <div class="check"><input type="checkbox" id="c24"><label for="c24">Aircrack-ng di AP sendiri</label></div>
+
+  <h2>Defensive &amp; Project</h2>
+  <div class="check"><input type="checkbox" id="c25"><label for="c25">ufw aktif</label></div>
+  <div class="check"><input type="checkbox" id="c26"><label for="c26">fail2ban aktif</label></div>
+  <div class="check"><input type="checkbox" id="c27"><label for="c27">Lynis audit system dijalankan</label></div>
+  <div class="check"><input type="checkbox" id="c28"><label for="c28">ClamAV scan dijalankan</label></div>
+  <div class="check"><input type="checkbox" id="c29"><label for="c29">12 project praktik minimal 6 selesai</label></div>
+  <div class="check"><input type="checkbox" id="c30"><label for="c30">Laporan pentest lengkap ditulis</label></div>
+</section>
+
+</main>
+
+<script>
+  // sidebar resize & collapse
+  const sidebar = document.getElementById('sidebar');
+  const resizer = document.getElementById('resizer');
+  const root = document.documentElement;
+  const STORAGE_W = 'cyberlab.sidebar.w';
+  const STORAGE_C = 'cyberlab.sidebar.collapsed';
+  function applyWidth(w){
+    const min = 72, max = 520;
+    const clamped = Math.max(min, Math.min(max, w));
+    root.style.setProperty('--sidebar-w', clamped + 'px');
+    localStorage.setItem(STORAGE_W, clamped);
+    if (clamped <= 100) sidebar.classList.add('collapsed');
+    else sidebar.classList.remove('collapsed');
+  }
+  (function initSidebar(){
+    const savedW = parseInt(localStorage.getItem(STORAGE_W) || '300', 10);
+    const savedC = localStorage.getItem(STORAGE_C) === '1';
+    applyWidth(savedW);
+    if (savedC) sidebar.classList.add('collapsed');
+  })();
+  let dragging = false, startX = 0, startW = 300;
+  function startDrag(e){
+    dragging = true;
+    startX = (e.touches ? e.touches[0].clientX : e.clientX);
+    startW = sidebar.getBoundingClientRect().width;
+    document.body.style.userSelect = 'none';
+    document.body.style.cursor = 'ew-resize';
+  }
+  function onDrag(e){
+    if (!dragging) return;
+    const x = (e.touches ? e.touches[0].clientX : e.clientX);
+    applyWidth(startW + (x - startX));
+    e.preventDefault();
+  }
+  function endDrag(){
+    if (!dragging) return;
+    dragging = false;
+    document.body.style.userSelect = '';
+    document.body.style.cursor = '';
+    localStorage.setItem(STORAGE_C, sidebar.classList.contains('collapsed') ? '1' : '0');
+  }
+  resizer.addEventListener('mousedown', startDrag);
+  resizer.addEventListener('touchstart', startDrag, {passive:false});
+  window.addEventListener('mousemove', onDrag);
+  window.addEventListener('touchmove', onDrag, {passive:false});
+  window.addEventListener('mouseup', endDrag);
+  window.addEventListener('touchend', endDrag);
+  document.getElementById('btn-collapse').addEventListener('click', () => {
+    sidebar.classList.toggle('collapsed');
+    localStorage.setItem(STORAGE_C, sidebar.classList.contains('collapsed') ? '1' : '0');
+    if (sidebar.classList.contains('collapsed')) root.style.setProperty('--sidebar-w', '72px');
+    else { root.style.setProperty('--sidebar-w', '300px'); localStorage.setItem(STORAGE_W, 300); }
+  });
+  document.getElementById('btn-narrow').addEventListener('click', () => applyWidth(sidebar.getBoundingClientRect().width - 40));
+  document.getElementById('btn-wide').addEventListener('click', () => applyWidth(sidebar.getBoundingClientRect().width + 40));
+
+  // tab switch
+  const navs = document.querySelectorAll('.nav');
+  const tabs = document.querySelectorAll('.tab');
+  navs.forEach(b => b.addEventListener('click', () => {
+    navs.forEach(x => x.classList.remove('active'));
+    tabs.forEach(t => t.classList.remove('show'));
+    b.classList.add('active');
+    const id = 'tab-' + b.dataset.tab;
+    const target = document.getElementById(id);
+    if (target) target.classList.add('show');
+    window.scrollTo({top:0, behavior:'smooth'});
+  }));
+  document.querySelectorAll('.goto').forEach(a => {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      const btn = document.querySelector(`.nav[data-tab="${a.dataset.goto}"]`);
+      if (btn) btn.click();
+    });
+  });
+
+  // copy
+  document.addEventListener('click', async (e) => {
+    const btn = e.target.closest('.copy');
+    if (!btn) return;
+    const body = btn.parentElement;
+    const clone = body.cloneNode(true);
+    clone.querySelectorAll('.copy').forEach(c => c.remove());
+    clone.querySelectorAll('.prompt').forEach(p => p.remove());
+    const text = clone.innerText.trim();
+    try {
+      await navigator.clipboard.writeText(text);
+      const old = btn.textContent;
+      btn.textContent = 'copied';
+      setTimeout(() => btn.textContent = old, 1200);
+    } catch {
+      btn.textContent = 'gagal';
+      setTimeout(() => btn.textContent = 'copy', 1200);
+    }
+  });
+
+  // search sidebar
+  const search = document.getElementById('navsearch');
+  search.addEventListener('input', () => {
+    const q = search.value.trim().toLowerCase();
+    document.querySelectorAll('aside .nav').forEach(btn => {
+      const txt = btn.innerText.toLowerCase();
+      btn.style.display = (!q || txt.includes(q)) ? '' : 'none';
+    });
+  });
+
+  // checklist
+  const checks = document.querySelectorAll('#tab-checklist input[type=checkbox]');
+  const bar = document.getElementById('bar');
+  const pct = document.getElementById('pct');
+  const KEY = 'cyberlab-checklist-v7';
+  function saveC(){ const s={}; checks.forEach(c=>s[c.id]=c.checked); localStorage.setItem(KEY, JSON.stringify(s)); }
+  function loadC(){ try{ const s=JSON.parse(localStorage.getItem(KEY)||'{}'); checks.forEach(c=>{ if(s[c.id]) c.checked=true; }); }catch{} }
+  function updateC(){
+    if (!checks.length || !bar || !pct) return;
+    const done=[...checks].filter(c=>c.checked).length;
+    const p=Math.round(done/checks.length*100);
+    bar.style.width=p+'%';
+    pct.textContent=p+'% selesai ('+done+'/'+checks.length+')';
+  }
+  checks.forEach(c=>c.addEventListener('change',()=>{saveC();updateC();}));
+  loadC(); updateC();
+</script>
+</body>
+</html>
